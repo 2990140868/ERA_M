@@ -26,7 +26,30 @@
 - AI 辅助开发：1438998005/era-harness（VS Code：CP932 安全读写、引擎日志诊断、指令手册、真实启动验证）、ChaosKo/eraDSH、ijwzac/eraTW-skill（写口上的 LLM skill）。
 - AI 玩法：01BreadGuy10/eratw-with-llm（与角色自由聊天）、MYWnatepage/Era_AI。
 
-## 对 ERA_M 的含义
+## 讨论多、口碑好的 era 系列（2026-11-30 补查）
+
+来源：百度贴吧 eraTW 吧、PTT H-GAME 板、知乎、豆瓣、中文 era 游戏索引目录、英文 Era Wiki、NamuWiki 搜索摘要。各条只记来源明确写到的评价。
+
+| 系列 | 类型 | 社区评价（来源） | 近况 |
+| --- | --- | --- | --- |
+| eraTW | 日常／恋爱模拟 | 中文圈几乎等于 era 的代名词，少数仍频繁更新的作品（知乎）；恋爱做得最好、口上文本量巨大（贴吧）；更新频率很高（PTT） | 画蛇又添足 11 月仍在提交 |
+| eraMegaten（ShinEraTensei） | RPG（真女神转生） | 玩过最丰富、最推荐（PTT）；“不输很多 RPG”（贴吧）；系统完整、剧情丰富但难上手（索引目录）；英文 wiki 入门四选一的 RPG 代表 | MegatenP 包 2026-11-27 有更新（Era Wiki 搜索摘要） |
+| eratohoK / era4X | 战略 SLG | 入门四选一的战略代表、翻译最完整（英文 wiki）；K 系统常被别的 era 拿去用（PTT），但本体已少更新 | — |
+| eraFL | 领地任务 | 基于 era4X（eratohoK 改版），2026 年持续开发（NamuWiki） | 持续开发 |
+| eratohoYM AE M | 助手系列集大成 | 2026 年持续开发（NamuWiki） | 持续开发 |
+| eraOCG2 | 卡牌对战（游戏王） | 牌组很多，主线未写完（PTT） | 持续开发（NamuWiki） |
+| eraAkumaMaid（eraAM） | 原创世界观 | SQ 作者新作，口上极丰富，丰富度仅次 TW（索引目录） | 日方更新勤快（索引目录） |
+| eratohoЯeverse（反R） | 被动方 | 品质颇高，口上丰富（索引目录）；贴吧 2026 仍有安利帖 | — |
+| eraMaou、era恋姬 | SLG／三国 | 贴吧玩家推荐 | — |
+| eraBA、era马娘、era游戏王 | 新 IP | 近期有人在更新（PTT） | — |
+
+### 对 ERA_M 的含义
+
+- 口碑最好的几部分属四种玩法：日常（TW）、RPG（Megaten）、战略地图（K／FL／4X）、卡牌（OCG2）。新界面不能只为日常模拟设计，要做成按玩法可换的模块：生活、战斗、战略地图、卡牌。
+- 建议的验证顺序：eraTW（日常）→ eraMegaten（RPG／战斗）→ eraFL 或 eratohoK（战略地图）。
+- 与主人偏好的对应（AI_Girl 审美记录）：男主中心、多女主纯爱后宫为主；反R 这类被动方、eraSumireTeru 这类百合作品、带 NTR 的作品不作为主要验证对象。
+
+## 生态整体对 ERA_M 的含义
 
 1. 发展集中在两头：内容在 ERB 里持续加系统（服装、交易、决议、BGM、立绘），引擎和工具在被多语言重写、加编辑器和 AI。**中间那层——逻辑与显示分离、给前端结构化数据——还没人做完**，这正是 ERA_M 的位置。
 2. 底稿应换成 gitgud 画蛇又添足 develop 分支，需主人从本机提供（本环境连不上 gitgud）。
