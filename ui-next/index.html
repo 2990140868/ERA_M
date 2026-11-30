@@ -5,229 +5,286 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ERA 新界面原型</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Sora:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE  安静、有生活气的夜间城市；界面是浮在活场景上的一层玻璃，不抢正文
-   IDEA   era 的“黑框文字”被翻译成游戏 HUD：同一份 DisplayLine，两种渲染
-   PICTURE three.js 城市天际线占满背景，天色随游戏内时段变化，窗灯在夜里亮起
-   COLOUR 深墨青底 #0b1519，主色薄荷 #7fe3c8，强调珊瑚 #ff8a73；浅色主题换成白昼
-   TYPE   Noto Sans SC 正文 + Sora 数字；LAYOUT 顶栏 / 左人物 / 中叙事 / 底指令坞 */
-:root{color-scheme:light dark;
-  --bg:light-dark(#dfe9ec,#0b1519);--ink:light-dark(#10201f,#e9f3f1);--mute:light-dark(#4a5f5d,#9fb5b1);
-  --glass:light-dark(rgba(255,255,255,.62),rgba(14,28,32,.58));--glass2:light-dark(rgba(255,255,255,.82),rgba(22,40,45,.78));
-  --line:light-dark(rgba(16,32,31,.12),rgba(233,243,241,.10));--mint:light-dark(#0f8f73,#7fe3c8);--coral:light-dark(#d9503a,#ff8a73);
-  --track:light-dark(rgba(16,32,31,.1),rgba(233,243,241,.1))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE  安静、亲密的同居日常；界面像一本随时间翻页的生活手帐，叙事永远是主角
+   IDEA   一座浮在空中的生活微缩模型：era 的黑框文字被“翻译”成这座模型和它周围的手帐页
+   PICTURE three.js 等距微缩场景（公寓 / 商店街），光照、窗外天色、台灯、路灯随游戏时段变化
+   COLOUR 界面跟着游戏时间换天：早晨雾蓝、中午明黄、傍晚珊瑚、深夜靛紫；每段一底一墨一强调
+   TYPE   Noto Serif SC 900 做大号时段字，Noto Sans SC 正文，Manrope 数字；LAYOUT 左时间与人物 · 中舞台 · 右故事 · 底指令 */
+:root{color-scheme:light dark;--r:22px;--ease:cubic-bezier(.2,.8,.2,1)}
+body.t0{--sky1:#cfe6ef;--sky2:#f3efe6;--ink:#17262c;--mute:#5b6f75;--panel:rgba(255,255,255,.66);--panel2:rgba(255,255,255,.86);--acc:#2f8fb8;--acc2:#e07a5f;--line:rgba(23,38,44,.10)}
+body.t1{--sky1:#fbe7a7;--sky2:#fff7e8;--ink:#2a2112;--mute:#7a6a4c;--panel:rgba(255,255,255,.64);--panel2:rgba(255,255,255,.88);--acc:#c98a00;--acc2:#e0603f;--line:rgba(42,33,18,.10)}
+body.t2{--sky1:#ff9a76;--sky2:#5b3c6b;--ink:#fff4ee;--mute:#f2cfc4;--panel:rgba(52,28,46,.46);--panel2:rgba(70,38,60,.70);--acc:#ffd2a8;--acc2:#ffb199;--line:rgba(255,244,238,.14)}
+body.t3{--sky1:#1a1d46;--sky2:#07081a;--ink:#eceaff;--mute:#a9a7d6;--panel:rgba(16,17,44,.52);--panel2:rgba(28,29,70,.74);--acc:#a5a7ff;--acc2:#ff9fb4;--line:rgba(236,234,255,.12)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow:hidden}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
-.app{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:14px max(2vw,12px)}
-.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--line);border-radius:18px}
-.num{font-family:Sora,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
-/* 顶栏 */
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
-.brand{font:700 15px Sora,sans-serif;margin-right:auto;display:flex;align-items:center;gap:8px}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px color-mix(in srgb,var(--mint) 25%,transparent)}
-.chip{display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;background:var(--glass2);white-space:nowrap;font-size:14px}
-.chip b{font-weight:700;font-size:16px}.chip small{color:var(--mute);font-size:13px}
-.seg{display:flex;background:var(--glass2);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;color:var(--mute);font:500 14px "Noto Sans SC";padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-/* 主体 */
-.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;min-height:0}
-.side{padding:18px;display:flex;flex-direction:column;gap:16px;overflow:auto}
-.who{display:flex;gap:14px;align-items:center}
-.who svg{width:64px;height:64px;flex:none}
-.who h2{margin:0;font-size:22px;line-height:1.1}.who p{margin:2px 0 0;color:var(--mute);font-size:14px}
-.bar{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px}
-.bar .v{text-align:right;color:var(--mute)}
-.bar .t{grid-column:1/-1;height:8px;border-radius:9px;background:var(--track);overflow:hidden}
-.bar .t i{display:block;height:100%;border-radius:9px;background:var(--mint);transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.bar.love .t i{background:var(--coral)}
-.loc{padding:12px 14px;border-radius:14px;background:var(--glass2);font-size:14px;color:var(--mute)}
-.loc b{display:block;color:var(--ink);font-size:17px}
-.log{padding:20px clamp(16px,3vw,36px);overflow:auto;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.msg{max-width:68ch;animation:in .35s ease both}
-.msg.say{padding:12px 16px;border-radius:4px 16px 16px 16px;background:var(--glass2);align-self:flex-start}
-.msg.say .n{display:block;font-size:13px;color:var(--coral);font-weight:700}
-.msg.note{color:var(--mute);font-size:14px}
-.msg.turn{align-self:center;font-size:13px;color:var(--mute);padding:2px 12px;border-radius:99px;border:1px solid var(--line)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-/* 指令坞 */
-.dock{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.groups{display:flex;gap:18px;flex-wrap:wrap}
-.grp{display:flex;flex-direction:column;gap:6px}
-.grp h3{margin:0;font-size:13px;font-weight:500;color:var(--mute)}
-.grp div{display:flex;gap:8px;flex-wrap:wrap}
-.cmd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:500 15px "Noto Sans SC";cursor:pointer;transition:transform .12s,background .12s}
-.cmd:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--mint) 18%,var(--glass2))}
-.cmd:focus-visible,.seg button:focus-visible,#in:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-.cmd kbd{font:600 12px Sora;color:var(--mute);background:var(--track);padding:2px 6px;border-radius:6px}
-.cmd.sys{color:var(--mute)}
-.ask{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
-#in{width:120px;font:16px Sora;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}
-.demo{margin-left:auto;font-size:13px}
-/* 经典终端 */
-.term{display:none;position:absolute;inset:0;background:#000;color:#c0c0c0;font:16px/1.5 "MS Gothic","Noto Sans Mono CJK SC",monospace;padding:16px 20px;overflow:auto;white-space:pre-wrap;z-index:2}
-.term a{color:#ffff80;cursor:pointer;text-decoration:none}.term a:hover{background:#333}
-body.raw .term{display:block}
-.mainwrap{position:relative;min-height:0;display:grid}
-@media(max-width:820px){body{overflow:auto}.app{height:auto;min-height:100%}.main{grid-template-columns:1fr}.log{min-height:46vh}.side{flex-direction:row;flex-wrap:wrap}.side>*{flex:1 1 240px}}
-@media(max-width:600px){.brand span{display:none}.chip{font-size:13px;padding:5px 10px}.groups{gap:12px}}
-@media(prefers-reduced-motion:reduce){.msg{animation:none}.cmd,.bar .t i{transition:none}}
+body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;background:linear-gradient(170deg,var(--sky1),var(--sky2)) fixed;transition:color .8s var(--ease)}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.app{position:relative;z-index:1}
+.num{font-family:Manrope,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+.pane{background:var(--panel);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);border-radius:var(--r);transition:background .8s var(--ease),border-color .8s}
+.app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:18px}
+/* 顶部 */
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.mark{font:800 15px Manrope,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.mark svg{width:26px;height:26px}
+.views{display:flex;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px)}
+.views button{border:0;background:none;color:var(--mute);font:500 14px "Noto Sans SC";padding:0 16px;min-height:38px;border-radius:999px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--sky2)}
+/* 左栏 */
+.left{display:flex;flex-direction:column;gap:16px;overflow:auto;padding-bottom:2px}
+.clock{padding:22px 24px 20px}
+.clock .d{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
+.clock .slot{font:900 clamp(56px,6vw,76px)/1 "Noto Serif SC",serif;margin:10px 0 14px;transition:opacity .4s}
+.clock .meta{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mute)}
+.clock .meta b{font-size:22px;color:var(--ink);font-weight:800}
+.dial{display:flex;gap:6px;margin-top:2px}.dial i{flex:1;height:4px;border-radius:4px;background:var(--line)}.dial i.on{background:var(--acc)}
+.card{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.who{display:flex;align-items:center;gap:14px}
+.face{width:58px;height:58px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffd8c9,var(--acc2));display:grid;place-items:center;font:900 24px "Noto Serif SC";color:#fff;box-shadow:0 8px 24px -8px var(--acc2)}
+.who h2{margin:0;font:900 26px/1.1 "Noto Serif SC",serif}.who p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.heart{display:flex;align-items:center;gap:12px}
+.heart svg{width:100%;height:14px}
+.meter{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}
+.meter .v{color:var(--mute)}
+.meter .t{grid-column:1/-1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .t i{display:block;height:100%;border-radius:6px;background:var(--acc);transition:width .7s var(--ease)}
+.meter.love .t i{background:var(--acc2)}
+.rel{font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)}
+/* 舞台 */
+.stage{position:relative;display:flex;align-items:flex-end;pointer-events:none}
+.place{pointer-events:auto;padding:10px 16px 10px 12px;border-radius:999px;display:flex;align-items:center;gap:10px;font-size:14px}
+.place i{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc2) 25%,transparent)}
+.place b{font-size:16px}
+/* 右栏：故事 */
+.story{display:flex;flex-direction:column;overflow:hidden}
+.story header{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px 10px;border-bottom:1px solid var(--line)}
+.story h3{margin:0;font:900 20px "Noto Serif SC",serif}.story header span{font-size:13px;color:var(--mute)}
+.feed{flex:1;overflow:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.m{animation:rise .5s var(--ease) both;max-width:60ch}
+.m.note{color:var(--ink);opacity:.86}
+.m.say{padding:12px 16px 13px;background:var(--panel2);border-radius:6px 18px 18px 18px;border:1px solid var(--line)}
+.m.say b{display:block;font-size:12px;color:var(--acc2);margin-bottom:2px}
+.m.turn{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.m.turn::before,.m.turn::after{content:"";flex:1;height:1px;background:var(--line)}
+.m.day{font:900 15px "Noto Serif SC";color:var(--acc);padding-top:6px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+/* 底部指令 */
+.dock{grid-column:1/-1;display:flex;align-items:stretch;gap:12px;padding:12px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp+.grp{padding-left:12px;border-left:1px solid var(--line)}
+.grp>span{font-size:12px;color:var(--mute);writing-mode:vertical-rl;letter-spacing:.2em;padding:0 2px}
+.cmd{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:0;min-height:58px;min-width:104px;padding:8px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:700 16px "Noto Sans SC";cursor:pointer;text-align:left;transition:transform .18s var(--ease),background .2s,box-shadow .2s}
+.cmd small{font:600 11px Manrope;color:var(--mute)}
+.cmd:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(0,0,0,.45)}
+.cmd:active{transform:translateY(0)}
+.cmd.sys{min-width:84px;font-weight:500}
+.cmd:focus-visible,.views button:focus-visible,#in:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ask{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+#in{width:110px;min-height:48px;font:700 18px Manrope;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.foot{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-8px;padding-left:4px}
+/* 识别对照 / 原始黑框 */
+.layer{display:none;position:fixed;inset:76px 18px 18px;z-index:3;border-radius:var(--r);overflow:auto}
+body.v-raw .raw,body.v-map .map{display:block}
+.raw{background:#000;color:#c0c0c0;font:16px/1.5 "MS Gothic","Noto Sans Mono CJK SC",monospace;padding:18px 22px;white-space:pre-wrap}
+.raw a{color:#ffff6e;cursor:pointer}.raw a:hover{background:#333}
+.map{padding:8px 0}
+.map table{width:100%;border-collapse:collapse;font-size:14px}
+.map td{padding:7px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+.map thead td{font:700 13px "Noto Sans SC";color:var(--mute);position:sticky;top:0;background:var(--panel2);backdrop-filter:blur(12px)}
+.map td:first-child{font:13px/1.5 "Noto Sans Mono CJK SC",monospace;white-space:pre-wrap;width:58%}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin-right:8px;white-space:nowrap}
+.tag.k-cmd{background:var(--acc);color:var(--sky2)}.tag.k-say{background:var(--acc2);color:#fff}
+@media(max-width:1180px){.app{grid-template-columns:290px minmax(0,1fr) 340px}}
+@media(max-width:900px){body{overflow:auto}#scene{position:absolute;height:46vh}
+  .app{height:auto;grid-template-columns:1fr;grid-template-rows:auto;padding:14px}
+  .stage{height:calc(46vh - 70px);order:1}.left{order:2;flex-direction:row;flex-wrap:wrap;overflow:visible}.left>*{flex:1 1 260px}
+  .story{order:3;max-height:70vh}.dock{order:4;position:sticky;bottom:10px;z-index:2}.foot{order:5}.bar{order:0}
+  .layer{inset:70px 10px 10px}}
+@media(max-width:600px){.mark span{display:none}.views button{padding:0 11px;font-size:13px}.grp>span{display:none}.grp+.grp{padding-left:0;border:0}.dock{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:10px}.grp{flex-wrap:nowrap;flex:none}.cmd{flex:none;min-width:88px;min-height:52px;scroll-snap-align:start}.ask{flex:none;margin-left:0}.ask label{display:none}#in{width:96px}.map thead td{font:700 13px "Noto Sans SC";color:var(--mute);position:sticky;top:0;background:var(--panel2);backdrop-filter:blur(12px)}
+.map td:first-child{width:50%}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}.cmd,.meter .t i{transition:none}}
 </style>
 </head>
-<body>
+<body class="t0">
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="app">
-  <header class="top glass">
-    <div class="brand"><i></i><span>ERA · 新界面原型</span></div>
-    <div class="chip"><small>第</small><b class="num" id="day">1</b><small>天</small></div>
-    <div class="chip"><b id="slot">早晨</b><small id="wx">晴</small></div>
-    <div class="chip"><small>所持金</small><b class="num" id="money">0</b></div>
-    <div class="seg" role="group" aria-label="显示方式">
-      <button id="vUi" aria-pressed="true">新界面</button><button id="vRaw" aria-pressed="false">原始黑框</button>
-    </div>
+  <header class="bar">
+    <div class="mark"><svg viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h12M7 13h8M7 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>ERA · 新界面原型</span></div>
+    <nav class="views" aria-label="显示方式"><button data-view="ui" aria-pressed="true">新界面</button><button data-view="map" aria-pressed="false">识别对照</button><button data-view="raw" aria-pressed="false">原始黑框</button></nav>
   </header>
-  <div class="mainwrap">
-    <section class="main">
-      <aside class="side glass" id="side"></aside>
-      <section class="log glass" id="log" aria-live="polite"></section>
+  <aside class="left">
+    <section class="clock pane" aria-label="时间">
+      <div class="d"><span>第 <b class="num" id="day">1</b> 天</span><span id="wx">晴</span></div>
+      <div class="slot" id="slot">早晨</div>
+      <div class="dial" id="dial"><i></i><i></i><i></i><i></i></div>
+      <div class="meta" style="margin-top:14px"><span>所持金</span><span><b class="num" id="money">0</b> 円</span></div>
     </section>
-    <div class="term" id="term"></div>
-  </div>
-  <footer class="dock glass">
-    <div class="groups" id="groups"></div>
-    <div class="ask"><label for="in">输入编号</label><input id="in" inputmode="numeric" autocomplete="off" placeholder="100">
-      <span class="demo">示例内容：模拟游戏，用来演示识别层，不是 EraCore 的实际输出</span></div>
-  </footer>
+    <section class="card pane" id="card"></section>
+  </aside>
+  <section class="stage"><div class="place pane"><i></i><span>现在在</span><b id="loc">—</b></div></section>
+  <section class="story pane"><header><h3>今天发生的事</h3><span id="count"></span></header><div class="feed" id="feed" aria-live="polite"></div></section>
+  <footer class="dock pane" id="dock"></footer>
+  <div class="foot">示例内容：页面内的模拟游戏，输出与 EraCore 协议同形，用于演示识别层。快捷键 1–9 对应指令顺序。</div>
 </div>
+<div class="layer pane map" id="map"></div>
+<div class="layer raw" id="raw"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-/* ================= 1. 模拟引擎：只产出和 EraCore 协议同形的 DisplayLine[] ================= */
-const SLOTS=['早晨','中午','傍晚','深夜'];
-const S={day:1,slot:0,money:1200,stamina:1000,spirit:800,love:20,loc:'河边公寓',gen:1};
-const seg=(text,color)=>color?{text,color}:{text};
+/* ============ 1. 模拟引擎：只产出与 EraCore 协议同形的 DisplayLine[] ============ */
+const SLOTS=['早晨','中午','傍晚','深夜'],WX=['晴','多云','小雨'];
+const S={day:1,slot:0,money:1200,stamina:1000,spirit:800,love:20,loc:'河边公寓',pose:'window',gen:1};
 const L=(...entries)=>({entries,isLineEnd:true});
-const T=(text,color)=>({segments:[seg(text,color)]});
-const B=(v,label)=>({segments:[seg(`[${v}] ${label}`)],button:{value:v,isInteger:true,generation:S.gen}});
-let pending=[];
-const say=(who,t)=>pending.push(L(T(`${who}「${t}」`)));
-const note=t=>pending.push(L(T(t,'#a0a0a0')));
+const T=(text,color)=>({segments:[color?{text,color}:{text}]});
+const B=(v,l)=>({segments:[{text:`[${v}] ${l}`}],button:{value:v,isInteger:true,generation:S.gen}});
+let out=[];
+const say=t=>out.push(L(T(`澄「${t}」`)));
+const note=t=>out.push(L(T(t,'#a0a0a0')));
 const ACT={
-  100:{l:'对话',f(){say('澄',['今天风好大，晾的衣服差点飞走。','你也是辛苦了，先坐会儿吧。','明天想不想去商店街看看？'][S.day%3]);S.love+=3;S.spirit-=40}},
-  101:{l:'一起做饭',f(){note('两个人挤在小厨房里，切菜声和锅里的声音混在一起。');say('澄','盐放多了……不过还能吃！');S.love+=5;S.stamina-=120;S.money-=150}},
-  102:{l:'散步',f(){note('沿着河边走了一段，路灯一盏接一盏亮起来。');S.love+=4;S.spirit+=60;S.stamina-=80}},
-  200:{l:'外出',f(){S.loc=S.loc==='河边公寓'?'商店街':'河边公寓';note(`前往${S.loc}。`);S.stamina-=60}},
-  201:{l:'打工',f(){note('在便利店站了一整个班。');S.money+=800;S.stamina-=300;S.spirit-=120}},
-  300:{l:'睡觉',f(){note('一夜过去。');S.day++;S.slot=-1;S.stamina=1000;S.spirit=Math.min(1000,S.spirit+300)},sys:1},
-  900:{l:'保存',f(){note('已保存到存档 1。')},sys:1}
+  100:{l:'对话',home:0,f(){say(['今天风好大，晾的衣服差点飞走。','你也辛苦了，先坐会儿吧。','明天要不要去商店街逛逛？','窗外那盏路灯，好像比昨天亮。'][(S.day+S.slot)%4]);S.love+=3;S.spirit-=40;S.pose='table'}},
+  101:{l:'一起做饭',home:1,f(){note('两个人挤在小厨房里，切菜声和锅里的滋滋声混在一起。');say('盐放多了……不过还能吃！');S.love+=5;S.stamina-=120;S.money-=150;S.pose='table'}},
+  102:{l:'散步',home:0,f(){note(S.loc==='商店街'?'在商店街慢慢走，橱窗的光一格一格落在地上。':'沿着河边走了一段，水面把灯光拉得很长。');S.love+=4;S.spirit+=60;S.stamina-=80;S.pose='walk'}},
+  200:{l:'外出',home:0,f(){S.loc=S.loc==='河边公寓'?'商店街':'河边公寓';note(`前往${S.loc}。`);S.stamina-=60;S.pose=S.loc==='商店街'?'walk':'window'}},
+  201:{l:'打工',home:0,f(){note('在便利店站完一整个班，回来时腿有点发酸。');S.money+=800;S.stamina-=300;S.spirit-=120}},
+  300:{l:'睡觉',sys:1,f(){out.push(L(T('……')));S.day++;S.slot=-1;S.stamina=1000;S.spirit=Math.min(1000,S.spirit+300);S.loc='河边公寓';S.pose='window'}},
+  900:{l:'保存',sys:1,f(){note('已保存到存档 1。')}}
 };
 function frame(){
-  const cap=(v,m)=>Math.max(0,Math.min(m,v));
-  S.stamina=cap(S.stamina,1000);S.spirit=cap(S.spirit,1000);S.love=cap(S.love,100);
-  const lines=[...pending];pending=[];
+  const c=(v,m)=>Math.max(0,Math.min(m,v));S.stamina=c(S.stamina,1000);S.spirit=c(S.spirit,1000);S.love=c(S.love,100);
+  const lines=out;out=[];
   lines.push(L(T('━━━━━━━━━━━━━━━━━━━━━━━━━━')),
-    L(T(`第${S.day}天  ${SLOTS[S.slot]}  ${['晴','多云','小雨'][S.day%3]}    所持金：${S.money}円`)),
+    L(T(`第${S.day}天  ${SLOTS[S.slot]}  ${WX[S.day%3]}    所持金：${S.money}円`)),
     L(T(`当前位置：${S.loc}`)),
     L(T('━━━━━━━━━━━━━━━━━━━━━━━━━━')),
     L(T('澄  好感：','#ffffff'),T(`${S.love}/100`,'#ff8080')),
     L(T(`体力：${S.stamina}/1000`)),L(T(`气力：${S.spirit}/1000`)),
-    L(T('──── 行动 ────')),L(B(100,'对话'),T('  '),B(101,'一起做饭'),T('  '),B(102,'散步')),
-    L(B(200,'外出'),T('  '),B(201,'打工')),
+    L(T('──── 行动 ────')),L(B(100,'对话'),T('  '),B(101,'一起做饭'),T('  '),B(102,'散步')),L(B(200,'外出'),T('  '),B(201,'打工')),
     L(T('──── 系统 ────')),L(B(300,'睡觉'),T('  '),B(900,'保存')));
   return lines;
 }
 function input(v){const a=ACT[v];if(!a){note(`没有编号 ${v} 的指令。`);return push()}
-  pending.push(L(T(`> ${v} ${a.l}`,'#808080')));a.f();if(v!==900)S.slot=(S.slot+1)%4;S.gen++;push()}
+  out.push(L(T(`> ${v} ${a.l}`,'#808080')));const d=S.day;a.f();if(v!==900)S.slot=(S.slot+1)%4;
+  if(S.day!==d)out.push(L(T(`◆ 第${S.day}天`,'#ffff80')));S.gen++;push()}
 
-/* ================= 2. 识别层：把黑框里的文字行翻译成界面语义 ================= */
+/* ============ 2. 识别层：文字行 → 界面语义（每行记下判定，供“识别对照”使用） ============ */
 const txt=l=>l.entries.map(e=>e.segments.map(s=>s.text).join('')).join('');
+const RULES=[
+  ['rule',/^[━─=＝\-]{6,}$/],['group',/^[─━]+\s*(.+?)\s*[─━]+$/],
+  ['clock',/第(\d+)天\s+(\S+)\s+(\S+).*?所持金[:：](\d+)/],['loc',/^当前位置[:：](.+)$/],
+  ['char',/^(\S+)\s+好感[:：](\d+)\/(\d+)$/],['stat',/^(.{1,6}?)[:：]\s*(\d+)\s*\/\s*(\d+)$/],
+  ['turn',/^>\s*\d+\s*(.+)$/],['day',/^◆\s*(.+)$/],['say',/^(\S{1,8}?)「(.+)」$/]];
+const NAME={rule:'分隔线',group:'指令分组',clock:'时间顶栏',loc:'地点',char:'人物',stat:'数值条',turn:'回合标记',day:'换日',say:'对白',note:'叙事',cmd:'指令按钮',blank:'空行'};
 function recognize(lines){
-  const out={meta:{},chars:[],stats:[],loc:null,groups:[],log:[]};let grp=null;
-  for(const l of lines){
-    const t=txt(l).trim();let m;
-    const btns=l.entries.filter(e=>e.button);
-    if(btns.length){if(!grp){grp={name:'指令',items:[]};out.groups.push(grp)}
-      for(const e of btns)grp.items.push({v:e.button.value,label:txt({entries:[e]}).replace(/^\[\d+\]\s*/,'')});continue}
-    if(/^[━─=＝\-]{6,}$/.test(t))continue;
-    if(m=t.match(/^[─━]+\s*(.+?)\s*[─━]+$/)){grp={name:m[1],items:[]};out.groups.push(grp);continue}
-    if(m=t.match(/第(\d+)天\s+(\S+)\s+(\S+).*?所持金[:：](\d+)/)){Object.assign(out.meta,{day:m[1],slot:m[2],wx:m[3],money:m[4]});continue}
-    if(m=t.match(/^当前位置[:：](.+)$/)){out.loc=m[1];continue}
-    if(m=t.match(/^(\S+)\s+好感[:：](\d+)\/(\d+)$/)){out.chars.push({name:m[1],v:+m[2],max:+m[3]});continue}
-    if(m=t.match(/^(.{1,6}?)[:：]\s*(\d+)\s*\/\s*(\d+)$/)){out.stats.push({k:m[1],v:+m[2],max:+m[3]});continue}
-    if(m=t.match(/^>\s*\d+\s*(.+)$/)){out.log.push({kind:'turn',t:m[1]});continue}
-    if(m=t.match(/^(\S{1,8}?)「(.+)」$/)){out.log.push({kind:'say',who:m[1],t:m[2]});continue}
-    if(t)out.log.push({kind:'note',t});
-  }
-  return out;
+  const r={chars:[],stats:[],groups:[],log:[],trace:[]};let g=null;
+  for(const l of lines){const t=txt(l).trim();const bs=l.entries.filter(e=>e.button);
+    if(bs.length){if(!g)r.groups.push(g={name:'指令',items:[]});for(const e of bs)g.items.push({v:e.button.value,l:txt({entries:[e]}).replace(/^\[\d+\]\s*/,'')});r.trace.push([l,'cmd']);continue}
+    let kind=t?'note':'blank',m;for(const[k,re]of RULES)if(m=t.match(re)){kind=k;break}
+    r.trace.push([l,kind]);
+    if(kind==='group')r.groups.push(g={name:m[1],items:[]});
+    else if(kind==='clock')r.clock={day:m[1],slot:m[2],wx:m[3],money:+m[4]};
+    else if(kind==='loc')r.loc=m[1];
+    else if(kind==='char')r.chars.push({name:m[1],v:+m[2],max:+m[3]});
+    else if(kind==='stat')r.stats.push({k:m[1],v:+m[2],max:+m[3]});
+    else if(kind==='say')r.log.push({k:'say',who:m[1],t:m[2]});
+    else if(kind==='turn'||kind==='day')r.log.push({k:kind,t:m[1]});
+    else if(kind==='note')r.log.push({k:'note',t});}
+  return r;
 }
 
-/* ================= 3. 两种渲染 ================= */
+/* ============ 3. 渲染 ============ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let rawBuf=[];
-const avatar=`<svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3a3"/><stop offset="1" stop-color="#ff7a62"/></linearGradient></defs><rect width="64" height="64" rx="20" fill="url(#g)"/><circle cx="32" cy="26" r="11" fill="#fff" opacity=".9"/><path d="M12 58c3-12 11-18 20-18s17 6 20 18" fill="#fff" opacity=".9"/></svg>`;
-const bar=(k,v,max,cls='')=>`<div class="bar ${cls}"><span>${esc(k)}</span><span class="v num">${v} / ${max}</span><div class="t"><i style="width:${(v/max*100).toFixed(1)}%"></i></div></div>`;
+const meter=(k,v,max,c='')=>`<div class="meter ${c}"><span>${esc(k)}</span><span class="v num">${v} / ${max}</span><div class="t"><i style="width:${(v/max*100).toFixed(1)}%"></i></div></div>`;
+const REL=v=>v<30?'刚搬进来，还在互相适应':v<60?'说话越来越随意了':v<85?'回家时会先找彼此':'已经很难想象分开住';
+let raw=[],trace=[],msgs=0;
 function render(lines){
   const r=recognize(lines);
-  if(r.meta.day){$('day').textContent=r.meta.day;$('slot').textContent=r.meta.slot;$('wx').textContent=r.meta.wx;$('money').textContent=Number(r.meta.money).toLocaleString('zh-CN')}
+  if(r.clock){const c=r.clock,i=Math.max(0,SLOTS.indexOf(c.slot));$('day').textContent=c.day;$('slot').textContent=c.slot;$('wx').textContent=c.wx;
+    $('money').textContent=c.money.toLocaleString('zh-CN');document.body.className=document.body.className.replace(/t\d/,'t'+i);
+    [...$('dial').children].forEach((d,k)=>d.classList.toggle('on',k<=i));world.set(i)}
+  if(r.loc){$('loc').textContent=r.loc;world.place(r.loc)}
+  world.pose(S.pose);
   const c=r.chars[0];
-  $('side').innerHTML=(c?`<div class="who">${avatar}<div><h2>${esc(c.name)}</h2><p>同住中 · 关系在慢慢变近</p></div></div>${bar('好感',c.v,c.max,'love')}`:'')
-    +r.stats.map(s=>bar(s.k,s.v,s.max)).join('')+(r.loc?`<div class="loc">当前位置<b>${esc(r.loc)}</b></div>`:'');
-  $('log').insertAdjacentHTML('beforeend',r.log.map(m=>m.kind==='say'?`<div class="msg say"><span class="n">${esc(m.who)}</span>${esc(m.t)}</div>`:`<div class="msg ${m.kind}">${esc(m.t)}</div>`).join(''));
-  $('log').scrollTop=$('log').scrollHeight;
-  let k=0;$('groups').innerHTML=r.groups.map(g=>`<div class="grp"><h3>${esc(g.name)}</h3><div>${g.items.map(b=>`<button class="cmd ${g.name==='系统'?'sys':''}" data-v="${esc(b.v)}" title="快捷键 ${++k}"><kbd>${esc(b.v)}</kbd>${esc(b.label)}</button>`).join('')}</div></div>`).join('');
-  rawBuf=rawBuf.concat(lines).slice(-300);
-  $('term').innerHTML=rawBuf.map(l=>l.entries.map(e=>{const h=e.segments.map(s=>s.color?`<span style="color:${esc(s.color)}">${esc(s.text)}</span>`:esc(s.text)).join('');return e.button?`<a data-v="${esc(e.button.value)}">${h}</a>`:h}).join('')).join('\n');
-  $('term').scrollTop=$('term').scrollHeight;
-  sky(S.slot);
+  $('card').innerHTML=(c?`<div class="who"><div class="face">${esc(c.name[0])}</div><div><h2>${esc(c.name)}</h2><p>同住中</p></div></div>${meter('好感',c.v,c.max,'love')}`:'')+r.stats.map(s=>meter(s.k,s.v,s.max)).join('')+(c?`<div class="rel">${REL(c.v)}</div>`:'');
+  $('feed').insertAdjacentHTML('beforeend',r.log.map(m=>m.k==='say'?`<div class="m say"><b>${esc(m.who)}</b>${esc(m.t)}</div>`:`<div class="m ${m.k}">${esc(m.t)}</div>`).join(''));
+  msgs+=r.log.filter(m=>m.k==='say'||m.k==='note').length;$('count').textContent=`${msgs} 条`;$('feed').scrollTop=$('feed').scrollHeight;
+  let n=0;$('dock').innerHTML=r.groups.map(g=>`<div class="grp"><span>${esc(g.name)}</span>${g.items.map(b=>`<button class="cmd ${g.name==='系统'?'sys':''}" data-v="${esc(b.v)}"><small>${++n} · ${esc(b.v)}</small>${esc(b.l)}</button>`).join('')}</div>`).join('')
+    +`<div class="ask"><label for="in">输入编号</label><input id="in" inputmode="numeric" autocomplete="off" placeholder="100"></div>`;
+  raw=raw.concat(lines).slice(-400);trace=r.trace;
+  $('raw').innerHTML=raw.map(l=>l.entries.map(e=>{const h=e.segments.map(s=>s.color?`<span style="color:${esc(s.color)}">${esc(s.text)}</span>`:esc(s.text)).join('');return e.button?`<a data-v="${esc(e.button.value)}">${h}</a>`:h}).join('')).join('\n');
+  $('raw').scrollTop=$('raw').scrollHeight;
+  $('map').innerHTML=`<table><thead><tr><td>黑框原文（本回合）</td><td>识别为</td></tr></thead><tbody>${trace.map(([l,k])=>`<tr><td>${esc(txt(l))||' '}</td><td><span class="tag k-${k}">${NAME[k]}</span></td></tr>`).join('')}</tbody></table>`;
 }
 function push(){render(frame())}
 
-/* ================= 4. 交互 ================= */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)input(Number(b.dataset.v))});
-$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){input(Number(e.target.value));e.target.value=''}});
-document.addEventListener('keydown',e=>{if(e.target.id==='in'||e.ctrlKey||e.metaKey)return;const n=+e.key;if(n>=1&&n<=9){const bs=document.querySelectorAll('.cmd');if(bs[n-1])bs[n-1].click()}});
-const view=raw=>{document.body.classList.toggle('raw',raw);$('vUi').setAttribute('aria-pressed',!raw);$('vRaw').setAttribute('aria-pressed',raw)};
-$('vUi').onclick=()=>view(false);$('vRaw').onclick=()=>view(true);
+/* ============ 4. 交互 ============ */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)input(Number(b.dataset.v));
+  const v=e.target.closest('[data-view]');if(v){document.body.classList.remove('v-raw','v-map');if(v.dataset.view!=='ui')document.body.classList.add('v-'+v.dataset.view);
+    document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===v))}});
+document.addEventListener('keydown',e=>{if(e.target.id==='in'){if(e.key==='Enter'&&e.target.value.trim()){input(Number(e.target.value))}return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=9){const b=document.querySelectorAll('.cmd')[n-1];if(b)b.click()}});
 
-/* ================= 5. three.js 背景：天色随时段变化的城市 ================= */
-let sky=()=>{};
+/* ============ 5. three.js 微缩场景 ============ */
+const world={set(){},place(){},pose(){}};
 try{
-  const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-  R.setPixelRatio(Math.min(2,devicePixelRatio));
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,400);cam.position.set(0,6,34);
-  const SKY=[[0x9fd3e6,0xe9f3f1,.10],[0x7cc6e8,0xf5fbff,.05],[0xff9b7a,0x3b2a4a,.55],[0x0b1519,0x050a0c,1]];
-  sc.fog=new THREE.Fog(0x0b1519,30,140);
-  const hemi=new THREE.HemisphereLight(0xffffff,0x223333,.9);sc.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(-20,30,10);sc.add(sun);
-  const N=420,geo=new THREE.BoxGeometry(1,1,1);
-  const mat=new THREE.MeshLambertMaterial({color:0x22383d});
-  const city=new THREE.InstancedMesh(geo,mat,N);
-  const win=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0}),N);
-  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3();
-  for(let i=0;i<N;i++){const x=(Math.random()-.5)*160,z=-Math.random()*120-10,h=2+Math.random()**2*26,w=2+Math.random()*4;
-    m4.compose(v.set(x,h/2,z),q,s.set(w,h,w));city.setMatrixAt(i,m4);
-    m4.compose(v.set(x,h*(.3+Math.random()*.5),z+w/2+.01),q,s.set(w*.5,h*.25,1));win.setMatrixAt(i,m4)}
-  sc.add(city,win);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:0x0f2226}));ground.rotation.x=-Math.PI/2;sc.add(ground);
-  const pg=new THREE.BufferGeometry(),pts=new Float32Array(600*3);for(let i=0;i<pts.length;i++)pts[i]=(Math.random()-.5)*(i%3===1?40:140);
-  pg.setAttribute('position',new THREE.BufferAttribute(pts,3));
-  const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:.15,transparent:true,opacity:.5}));sc.add(dust);
-  const cur={top:new THREE.Color(0x0b1519),glow:0},tgt={top:new THREE.Color(0x0b1519),glow:0};
-  sky=slot=>{const k=SKY[slot]||SKY[0];tgt.top.setHex(k[0]);tgt.glow=k[2]};
-  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
-  addEventListener('resize',size);size();
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0;
-  (function loop(){t+=still?0:.0015;cur.top.lerp(tgt.top,.03);cur.glow+=(tgt.glow-cur.glow)*.03;
-    R.setClearColor(cur.top);sc.fog.color.copy(cur.top);win.material.opacity=cur.glow;
-    hemi.intensity=1.1-cur.glow*.7;sun.intensity=.8-cur.glow*.6;
-    cam.position.x=Math.sin(t)*8;cam.lookAt(0,6,-40);dust.rotation.y=t*.5;
+  const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,300);
+  const hemi=new THREE.HemisphereLight(0xffffff,0x8a7f74,.7);sc.add(hemi);
+  const sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(-10,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sun.shadow.radius=4;sc.add(sun);
+  const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+  const box=(p,w,h,d,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;p.add(m);return m};
+  const cyl=(p,r1,r2,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+  const glow=c=>new THREE.MeshBasicMaterial({color:c});
+  /* 公寓 */
+  const home=new THREE.Group();
+  box(home,12,.8,12,0xd9b48a,0,-.4,0);box(home,12,.06,12,0xe8cfa8,0,.03,0);
+  box(home,12,7,.4,0xf1ebe1,0,3.5,-6.2);box(home,.4,7,12,0xe9e2d6,-6.2,3.5,0);
+  const winSky=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3),glow(0xbfe3f0));winSky.position.set(1.6,4.2,-5.99);home.add(winSky);
+  box(home,4.6,.18,.5,0xffffff,1.6,2.62,-5.8);box(home,4.6,.18,.3,0xffffff,1.6,5.78,-5.9);box(home,.14,3,.3,0xffffff,1.6,4.2,-5.9);
+  box(home,4.4,.7,2.8,0xa8c3cf,-3.6,.45,-4.3);box(home,4.4,.3,2.8,0xffffff,-3.6,.95,-4.3);box(home,1.4,.35,2.2,0xffe4d6,-5,1.25,-4.3);
+  box(home,2.8,.14,1.8,0x8a5a3c,1.8,1.2,.4);[[-1.2,-.7],[1.2,-.7],[-1.2,.7],[1.2,.7]].forEach(([a,b])=>box(home,.12,1.2,.12,0x8a5a3c,1.8+a,.6,.4+b));
+  const rug=new THREE.Mesh(new THREE.CircleGeometry(2.6,48),mat(0xe07a5f));rug.rotation.x=-Math.PI/2;rug.position.set(1.8,.07,.6);rug.receiveShadow=true;home.add(rug);
+  cyl(home,.05,.05,.9,0x333333,2.8,1.7,.1);const shade=cyl(home,.18,.42,.45,0xfff0d0,2.8,2.25,.1);
+  const lamp=new THREE.PointLight(0xffb36b,0,14,2);lamp.position.set(2.8,2.1,.1);lamp.castShadow=true;home.add(lamp);
+  cyl(home,.45,.35,.8,0xc56b4b,-5.2,.4,2.6);const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,0),mat(0x5f9a6a));leaf.position.set(-5.2,1.6,2.6);leaf.castShadow=true;home.add(leaf);
+  box(home,3,2.4,1,0xf6f1ea,-1.6,1.2,-5.6);box(home,3,.1,1.05,0x2f3a40,-1.6,2.45,-5.6);
+  /* 商店街 */
+  const street=new THREE.Group(),lamps=[],shopWins=[];
+  box(street,14,.8,10,0xb9b2a8,0,-.4,0);box(street,14,.05,4,0x55555e,0,.03,1.2);
+  [0xe07a5f,0x2f8fb8,0xf2c14e,0x7a9e7e].forEach((c,i)=>{const x=-5.1+i*3.4,h=3+(i%2)*1.2;box(street,3,h,3,0xf3eee6,x,h/2,-3.4);
+    const aw=box(street,3.2,.15,1.4,c,x,2.4,-1.5);aw.rotation.x=.35;
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.4),glow(0x333333));w.position.set(x,1.1,-1.89);street.add(w);shopWins.push(w)});
+  [-4.5,0,4.5].forEach(x=>{cyl(street,.07,.09,3.2,0x2c2c34,x,1.6,3.6);const b=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),glow(0x555555));b.position.set(x,3.3,3.6);street.add(b);
+    const pl=new THREE.PointLight(0xffc98a,0,9,2);pl.position.set(x,3.1,3.6);street.add(pl);lamps.push([b,pl])});
+  street.visible=false;sc.add(home,street);
+  /* 角色（抽象人偶） */
+  const pawn=new THREE.Group();cyl(pawn,.32,.5,1.3,0xff8a73,0,.65,0);const hd=new THREE.Mesh(new THREE.SphereGeometry(.36,24,16),mat(0xffe1d4));hd.position.y=1.62;hd.castShadow=true;pawn.add(hd);sc.add(pawn);
+  const POSE={window:[1.6,-4.6],table:[.2,.6],walk:[-2,1.6]};const pTo=new THREE.Vector3(1.6,0,-4.6);
+  /* 时段 */
+  const K=[{sun:0xfff1dc,si:1.2,hi:.75,sky:0xbfe3f0,lamp:0,win:0x444444,pos:[-10,16,8]},{sun:0xffffff,si:1.5,hi:.9,sky:0xd8f1ff,lamp:0,win:0x444444,pos:[2,22,6]},
+    {sun:0xff7a48,si:.95,hi:.18,sky:0xff8f6b,lamp:3,win:0xffd79a,pos:[14,6,6]},{sun:0x4a55c0,si:.28,hi:.06,sky:0x141846,lamp:4.5,win:0xffcf8a,pos:[10,12,-4]}];
+  let to=K[0],warm=false;
+  world.set=i=>{to=K[i];if(!warm){warm=true;apply(1)}};world.place=p=>{home.visible=p!=='商店街';street.visible=!home.visible};world.pose=p=>{const q=POSE[p]||POSE.window;pTo.set(q[0],0,q[1])};
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
+    const wide=w>900,d=wide?Math.max(46,1500/w*38):42;cam.position.set(d*.72,d*.58,d*.72);cam.lookAt(wide?1.4:0,wide?2.6:2.2,0);cam.updateProjectionMatrix()};
+  new ResizeObserver(size).observe(cv);size();
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0;const base=new THREE.Vector3();
+  function apply(f){
+    sun.color.lerp(new THREE.Color(to.sun),f);sun.intensity+=(to.si-sun.intensity)*f;hemi.intensity+=(to.hi-hemi.intensity)*f;
+    sun.position.lerp(new THREE.Vector3(...to.pos),f);winSky.material.color.lerp(new THREE.Color(to.sky),f);
+    lamp.intensity+=(to.lamp-lamp.intensity)*f;shade.material.emissive=new THREE.Color(0xffb36b).multiplyScalar(Math.min(1,lamp.intensity/2));
+    lamps.forEach(([b,pl])=>{pl.intensity+=(to.lamp*1.3-pl.intensity)*f;b.material.color.lerp(new THREE.Color(to.lamp?0xfff0c8:0x555555),f)});
+    shopWins.forEach(w=>w.material.color.lerp(new THREE.Color(to.win),f))}
+  let last=performance.now();
+  (function loop(now=performance.now()){const dt=Math.min(.1,(now-last)/1000);last=now;t+=still?0:dt;apply(1-Math.exp(-dt*2.5));
+    pawn.position.lerp(pTo,1-Math.exp(-dt*3));pawn.position.y=Math.abs(Math.sin(t*2.2))*.05;
+    const g=home.visible?home:street;g.rotation.y=pawn.rotation.y=0;sc.rotation.y=Math.sin(t*.12)*.14;
     R.render(sc,cam);requestAnimationFrame(loop)})();
-}catch(err){$('scene').style.background='linear-gradient(#0b1519,#16343a)'}
+}catch(err){/* 没有 WebGL 时保留渐变天色 */}
 
 note('搬进河边公寓的第一天。行李还没拆完，澄已经在窗边挂好了风铃。');
 push();
