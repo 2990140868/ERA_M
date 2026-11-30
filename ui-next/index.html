@@ -115,7 +115,7 @@ button{font:inherit;color:inherit}
 .cats button[aria-pressed=true]{background:var(--ui-action);color:var(--ui-on-action)}.cats button[aria-pressed=true] small{color:inherit;opacity:.7}
 .cmdarea{display:flex;flex-direction:column;gap:8px;min-height:0}
 .find{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#q{flex:1 1 200px;min-height:40px;font:15px "Noto Sans SC";padding:0 14px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-raised);color:var(--ui-text)}
+.q{flex:1 1 200px;min-height:40px;font:15px "Noto Sans SC";padding:0 14px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-raised);color:var(--ui-text)}
 .tg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ui-muted);padding:0 10px;min-height:40px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-raised);cursor:pointer}
 .tg i{width:26px;height:15px;border-radius:9px;background:var(--ui-track);position:relative;transition:background .2s}
 .tg i::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--ui-raised);transition:transform .2s var(--ease)}
@@ -142,10 +142,29 @@ table.tr{table-layout:fixed}table.tr td:last-child,table.tr th:last-child{width:
 td.m{font:12px/1.5 "Noto Sans Mono CJK SC",monospace;white-space:pre-wrap}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--ui-track);white-space:nowrap}
 .tag.k-cmd,.tag.k-mapr{background:var(--ui-action);color:var(--ui-on-action)}
+.situ-in{display:contents}
+.cmdw{display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
 .raw{position:fixed;z-index:3;inset:70px 14px 14px;border-radius:var(--r);background:#000;color:#c0c0c0;font:15px/1.45 "MS Gothic","Noto Sans Mono CJK SC",monospace;padding:16px 20px;white-space:pre;overflow:auto;display:none}
 .raw a{color:#ffff6e;cursor:pointer}.raw a:hover{background:#333}
 body.v-raw .raw{display:block}
 .foot{position:fixed;z-index:2;left:16px;bottom:2px;font-size:11px;color:var(--ui-muted);pointer-events:none}
+/* 对战组件（斗虫）与组件库 */
+.duel{padding:16px 18px;width:min(100%,760px);margin:0 auto 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.duel .f{display:flex;flex-direction:column;gap:6px}.duel .f.op{text-align:right}
+.duel .f b{font:900 20px "Noto Serif SC"}.duel .f small{color:var(--ui-muted);font-size:12px}
+.duel .vs{font:800 13px Manrope;color:var(--ui-muted);text-align:center}.duel .vs b{display:block;font:900 30px Manrope;color:var(--tint)}
+.duel .f.op .bar{direction:rtl}.duel .f.op .bar>*{direction:ltr}
+.duel .hit{animation:hit .45s var(--ease)}@keyframes hit{30%{transform:translateX(-6px)}60%{transform:translateX(4px)}}
+.drawer.wide{width:min(980px,calc(100% - 28px))}
+.libitem{border:1px solid var(--ui-border);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px}
+.libitem h4{margin:0 0 4px;font:700 15px "Noto Sans SC"}.libitem h4 code{font:600 12px Manrope;color:var(--ui-muted);margin-left:6px}
+.libitem p{margin:0 0 8px;font-size:13px;color:var(--ui-muted)}
+.libitem dl{margin:0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:3px 8px}.libitem dt{color:var(--ui-muted)}.libitem dd{margin:0}
+.libitem .pv{min-width:0;max-height:260px;overflow:auto;border-radius:12px;background:var(--ui-track);padding:10px}
+.libitem .pv .pane{background:var(--ui-raised)}
+.screenbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:13px;color:var(--ui-muted)}.screenbar b{color:var(--ui-text)}
+@media(max-width:760px){.libitem{grid-template-columns:1fr}.duel{grid-template-columns:1fr}.duel .f.op{text-align:left}.duel .f.op .bar{direction:ltr}}
 @media(max-width:1200px){.app{grid-template-columns:260px minmax(0,1fr) 300px}}
 @media(max-width:960px){body{overflow:auto}#scene,#bg{position:absolute;height:48vh}
   .app{height:auto;grid-template-columns:1fr;grid-template-rows:none}.hud,.situ,.dock{grid-column:auto}
@@ -156,32 +175,19 @@ body.v-raw .raw{display:block}
 </head>
 <body class="t0">
 <canvas id="scene" aria-hidden="true"></canvas><div id="bg" aria-hidden="true"></div>
-<div class="app">
-  <header class="hud pane" aria-label="时间与环境">
-    <div class="clock"><svg class="dial" viewBox="0 0 44 44" id="dial"></svg><div><div class="time num" id="time">06:00</div><div class="date" id="date"></div></div></div>
-    <div class="chip" id="wx"></div><div class="chip opt" id="moon"></div><div class="chip opt" id="temp"></div>
-    <div class="chip"><small>所持金</small><b class="num" id="money">0</b><small>円</small></div>
-    <div class="sp"></div>
-    <nav class="tool" aria-label="面板"><button data-open="map">地图</button><button data-open="cast">角色一览</button><button data-open="log">记录</button><button data-open="trace">识别对照</button><button id="rawbtn" aria-pressed="false">原始黑框</button></nav>
-  </header>
-  <div class="situ" id="situ" aria-label="状况"></div>
-  <aside class="left">
-    <section class="place pane"><div class="k" id="area">—</div><h2 id="pname">—</h2><div class="tags" id="ptags"></div></section>
-    <section class="mapbox pane" aria-label="地图"><header><b id="mapname">地图</b><span>点编号即移动</span></header><div class="grid" id="grid"></div><div class="legend" id="legend"></div></section>
-  </aside>
-  <section class="stage"><div class="say pane narr" id="say" title="点击查看记录"><div class="av" id="sayav"></div><div class="who" id="saywho"></div><p id="saytext"></p><span class="more" id="saymore"></span></div></section>
-  <aside class="right">
-    <section class="cast pane"><h3><span>在场</span><span id="castn"></span></h3><div id="cast"></div></section>
-    <section class="detail pane" id="detail"></section>
-  </aside>
-  <footer class="dock pane">
-    <div class="dockbar"><div class="cats" id="cats" role="tablist" aria-label="指令分类"></div><input id="q" placeholder="搜指令名，或输入编号回车，如 201" autocomplete="off" aria-label="搜索或输入指令编号"><div id="toggles" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
-    <div class="cmds" id="cmds"></div>
-  </footer>
+<div class="app" id="app">
+  <!-- 区域是空槽（类似 UMG 的 Canvas 槽位）；放什么组件由下方 LAYOUTS 决定 -->
+  <header class="hud pane" data-region="hud" aria-label="时间与环境"></header>
+  <div class="situ" data-region="situ" aria-label="状况"></div>
+  <aside class="left" data-region="left"></aside>
+  <section class="stage" data-region="stage"></section>
+  <aside class="right" data-region="right"></aside>
+  <footer class="dock pane" data-region="dock"></footer>
 </div>
 <aside class="drawer pane" id="d-map"><header><h3>地图</h3><button class="x" data-close>关闭</button></header><div id="bigmap"></div></aside>
 <aside class="drawer pane" id="d-cast"><header><h3>角色一览</h3><button class="x" data-close>关闭</button></header><div id="castlist"></div></aside>
 <aside class="drawer pane" id="d-log"><header><h3>记录</h3><button class="x" data-close>关闭</button></header><div class="loglist" id="log"></div></aside>
+<aside class="drawer pane wide" id="d-lib"><header><h3>组件库</h3><button class="x" data-close>关闭</button></header><div id="lib"></div></aside>
 <aside class="drawer pane" id="d-trace"><header><h3>识别对照（本回合）</h3><button class="x" data-close>关闭</button></header><div id="trace"></div></aside>
 <div class="raw" id="raw"></div>
 <div class="foot">示例内容：页面内的模拟游戏，输出格式仿 eraTW 主界面（INFO.ERB）的打印方式，用于演示识别层。</div>
@@ -200,7 +206,7 @@ const MAPS={'河边公寓':[
  '城区':['森森森森森森森森森森森森森森森森','森　　　　　　　　　　　　　　森','森　■■■　　1４　　■■■　森','森　■1５■　　　　　■　■　森','森　■■■　　　　　　■■■　森','～～～～～～～～～～～～～～～～','　　　1２　　　　　　　　　　　','～～～～～～～～～～～～～～～～','森　　　　1１　　　　1３　　　森','森　　　　　　　　　　　　　　森','森森森森↑森森森森森森森森森森森']};
 const CH={1:{n:'澄',c:'#e0796b',role:'同居人',love:28,trust:20},2:{n:'汐',c:'#3e9c8f',role:'邻居',love:12,trust:15},3:{n:'铃',c:'#c9952b',role:'咖啡馆店员',love:8,trust:6},4:{n:'雪乃',c:'#5b7fc4',role:'书店的学姐',love:5,trust:10}};
 for(const k in CH)Object.assign(CH[k],{hp:1000,sp:800});
-const S={day:1,min:9*60+20,money:1200,hp:1000,sp:900,hunger:10,loc:1,target:1,locked:false,autoEat:true,showAll:false,gen:1,talk:null};
+const S={day:1,min:9*60+20,money:1200,hp:1000,sp:900,hunger:10,loc:1,target:1,locked:false,autoEat:true,showAll:false,gen:1,talk:null,duel:null};
 const where=id=>{const h=S.min/60;const sch={1:h<9?5:h<12?1:h<15?14:h<19?(S.day%2?2:11):h<23?1:5,2:h<10?4:h<17?12:h<21?11:4,3:h>=9&&h<21?14:13,4:h>=10&&h<20?15:13};return sch[id]};
 const act={5:'在睡觉',1:'在发呆',2:'在做饭',4:'在浇花',14:'在点单',11:'在买东西',12:'在散步',13:'在等车',15:'在看书'};
 let out=[];
@@ -211,7 +217,7 @@ const C=[ // [编号,名称,分类,可用条件]
  [100,'对话','交流',x=>x.t],[101,'打招呼','交流',x=>x.t],[102,'闲聊','交流',x=>x.t],[103,'递茶','交流',x=>x.t&&x.home],[104,'一起看电视','交流',x=>x.t&&S.loc===1],[106,'送礼物','交流',x=>x.t],[107,'夸奖','交流',x=>x.t],[108,'摸头','交流',x=>x.t&&x.l>=30],[109,'道歉','交流',x=>x.t],[110,'邀请约会','交流',x=>x.t&&x.l>=20],
  [200,'做饭','家务',x=>S.loc===2],[201,'一起做饭','家务',x=>S.loc===2&&x.t],[202,'打扫','家务',x=>x.home],[203,'洗衣服','家务',x=>S.loc===3],[204,'浇花','家务',x=>S.loc===4],[205,'整理房间','家务',x=>S.loc===6||S.loc===1],
  [300,'睡觉','休息',x=>S.loc===6],[301,'午睡','休息',x=>x.home&&S.min<16*60],[302,'洗澡','休息',x=>S.loc===3],[303,'发呆','休息',()=>true],[304,'读书','休息',x=>S.loc===6||S.loc===15],
- [400,'移动','外出',()=>true],[401,'外出','外出',x=>S.loc===7],[402,'回家','外出',x=>!x.home],[403,'散步','外出',x=>S.loc===12||S.loc===4],[405,'购物','外出',x=>S.loc===11],[406,'喝咖啡','外出',x=>S.loc===14],
+ [400,'移动','外出',()=>true],[401,'外出','外出',x=>S.loc===7],[402,'回家','外出',x=>!x.home],[403,'散步','外出',x=>S.loc===12||S.loc===4],[405,'购物','外出',x=>S.loc===11],[410,'斗虫','外出',x=>S.loc===4||S.loc===12],[406,'喝咖啡','外出',x=>S.loc===14],
  [600,'打工','工作',x=>S.loc===14],[601,'写作','工作',x=>S.loc===6],[602,'学习','工作',x=>S.loc===6||S.loc===15],
  [800,'履历','系统',()=>true],[801,'日历','系统',()=>true],[802,'变更对象','系统',x=>x.n>1],[803,'能力显示','系统',x=>x.t],[809,'设置','系统',()=>true],[900,'保存','系统',()=>true]];
 const LINES={100:['今天风好大，晾的衣服差点飞走。','你也辛苦了，先坐会儿吧。','明天要不要去商店街？'],102:['最近在看一部很长的连载。','那家咖啡馆换了新菜单。'],101:['早呀。','嗯，你好。'],107:['……突然这么说，有点不好意思。'],106:['给我的？谢谢，我会好好收着。'],110:['好啊，去哪里？']};
@@ -228,8 +234,16 @@ function run(v){const c=C.find(x=>x[0]===v),t=S.target;if(!c){note(`没有编号
    case 400:note('点地图上的编号即可移动。');return 0;case 401:S.loc=11;note('出门来到商店街。');return 15;case 402:S.loc=7;note('回到家。');return 15;case 403:note('慢慢走了一圈。');S.sp+=50;return 30;
    case 405:note('买了些日用品。');S.money-=300;return 30;case 406:note('点了一杯热拿铁。');S.money-=450;S.sp+=40;return 30;
    case 600:note('在咖啡馆打了一班工。');S.money+=900;S.hp-=250;S.sp-=150;return 240;case 601:note('写了两千字。');S.sp-=100;return 90;case 602:note('学了一阵。');S.sp-=80;return 60;
+   case 410:S.duel={me:100,op:100,round:1,mine:'独角仙',foe:['锹甲','天牛','螳螂'][S.day%3],charge:0};note(`摆好虫笼。对手放出了一只${S.duel.foe}。`);return 5;
    case 802:{const h=here();S.target=h[(h.indexOf(t)+1)%h.length];note(`对象变更为${CH[S.target].n}。`);return 0}
    default:note('（这个面板在完整版里打开，原型只记一笔。）');return 0}}
+function duelTurn(v){const D=S.duel,r=(S.gen*7+D.round*13)%11;let mine=0,theirs=10+(S.gen*5+D.round*3)%12;
+  if(v===704){note('你认输了，把独角仙收回虫笼。');S.duel=null;return}
+  if(v===701){mine=(16+r)*(D.charge?2:1);D.charge=0;note(`你的${D.mine}猛地撞向${D.foe}，造成 ${mine} 点伤害。`)}
+  if(v===702){theirs=Math.round(theirs/2);note(`你的${D.mine}压低身子防御。`)}
+  if(v===703){D.charge=1;note(`你的${D.mine}在蓄力，下一次撞击加倍。`)}
+  D.op-=mine;if(D.op<=0){note(`对手的${D.foe}翻倒了，你赢了！赢得 300 円。`);S.money+=300;S.duel=null;return}
+  D.me-=theirs;note(`${D.foe}反击，造成 ${theirs} 点伤害。`);if(D.me<=0){note(`你的${D.mine}被掀翻了，这一局输了。`);S.duel=null;return}D.round++}
 function move(id){if(!PL[id])return 0;const far=PL[id][1]!==PL[S.loc][1];S.loc=id;note(`前往${PL[id][0]}。`);return far?20:3}
 const bar=(n,v,max,col)=>{const k=Math.round(v/max*10);return T(`${n}[${'■'.repeat(k)}${'□'.repeat(10-k)}]${v}/${max}`,col)};
 function frame(){
@@ -244,6 +258,9 @@ function frame(){
   const st=[];if(S.hunger>60)st.push(T(' <空腹> ','#ffb050'));if(S.min>=22*60)st.push(T(S.min>=23*60?' <要睡眠> ':' <睡眠可> ',S.min>=23*60?'#ff5050':'#ffff80'));if(S.locked)st.push(T(' <已锁门> ','#ffff80'));if(S.hp<300)st.push(T(' <非常疲惫了> ','#ffb050'));
   if(st.length)lines.push(L(...st));
   lines.push(L(T(`${PL[S.loc][1]}・${PL[S.loc][0]}`),...(S.loc===6?[T(' <桐木床Lv1>')]:[]),...(PL[S.loc][1]==='河边公寓'?[T(' 清洁度：整洁','#80ff80')]:[])));
+  if(S.duel){const D=S.duel;const hp=(n,v)=>{const k=Math.max(0,Math.round(v/10));return T(`HP[${'■'.repeat(k)}${'□'.repeat(10-k)}]${Math.max(0,v)}/100`)};
+    lines.push(L(T(`【斗虫】第${D.round}回合`)),L(T(`你的${D.mine}　`),hp('',D.me)),L(T(`对手的${D.foe}　`),hp('',D.op)),L(T('──── 斗虫 ────')),
+      L(B(701,'撞击[701]')),L(B(702,'防御[702]')),L(B(703,'蓄力[703]')),L(B(704,'认输[704]')));return lines}
   // 地图：编号是按钮（值 500+地点），其余为字符画
   for(const row of MAPS[PL[S.loc][1]]){const e=[];let buf='';const chars=[...row];for(let i=0;i<chars.length;i++){const ch=chars[i];
     let num=null;if(ch==='1'&&/[０-９]/.test(chars[i+1]||'')){num=10+'０１２３４５６７８９'.indexOf(chars[i+1]);i++}else if(/[１-９]/.test(ch))num='０１２３４５６７８９'.indexOf(ch);
@@ -261,6 +278,7 @@ function frame(){
   return lines;
 }
 function input(v){
+  if(S.duel&&v>=701&&v<=704){out.push(L(T(`> ${v}`,'#808080')));duelTurn(v);S.min+=5;S.gen++;return push()}
   if(v===-11){S.autoEat=!S.autoEat;return push()}if(v===-12){S.locked=!S.locked;return push()}
   if(v>=1000&&v<1100){S.target=v-1000;return push()}
   let cost;if(v>=500&&v<600)cost=move(v-500);else{const c=C.find(x=>x[0]===v);out.push(L(T(`> ${v} ${c?c[1]:''}`,'#808080')));cost=run(v)}
@@ -271,12 +289,13 @@ function input(v){
 /* ============ 2. 识别层：一行一行判定，规则顺序即优先级；判定结果同时供“识别对照”使用 ============ */
 const txt=l=>l.entries.map(e=>e.segments.map(s=>s.text).join('')).join('');
 const RULES=[
+ ['duelh',/^【斗虫】第(\d+)回合$/],['fighter',/^(你的|对手的)(\S+?)\s+HP\[[■□]{10}\](\d+)\/(\d+)$/],
  ['rule',/^[━─=＝\-]{8,}$/],['status',/^▼\[－\]\[Status\]/],['group',/^[─━]+\s*(.+?)\s*[─━]+$/],
  ['clock',/^第(\d+)天\s+(\S)\s+(\S+)\s+(\d\d):(\d\d)\s+(\S+?)（明日\s*(\S+?)）\s+(\S+)\s+(-?\d+)℃\s+所持金[:：](-?\d+)/],
  ['situ',/^(\s*<[^>]+>\s*)+$/],['place',/^(\S+?)・(\S+)(.*)$/],
  ['bars',/^(\S+)\s+体\[[■□]{10}\]/],['kv',/^好感[:：]/],['day',/^◆\s*(.+)$/],['turn',/^>\s*(-?\d+)\s*(.*)$/],
  ['say',/^(\S{1,6}?)「(.+)」$/],['alone',/^这里没有别人/]];
-const NAME={rule:'分隔线',status:'折叠标题',group:'指令分组',clock:'时间与环境',situ:'状况',place:'地点',mapr:'地图行',cast:'在场角色',bars:'数值条',kv:'对象详情',toggle:'开关',cmd:'指令按钮',day:'换日',turn:'回合标记',say:'对白',alone:'无人',note:'叙事',blank:'空行'};
+const NAME={duelh:'对战回合',fighter:'对战双方',rule:'分隔线',status:'折叠标题',group:'指令分组',clock:'时间与环境',situ:'状况',place:'地点',mapr:'地图行',cast:'在场角色',bars:'数值条',kv:'对象详情',toggle:'开关',cmd:'指令按钮',day:'换日',turn:'回合标记',say:'对白',alone:'无人',note:'叙事',blank:'空行'};
 function recognize(lines){
   const r={situ:[],map:[],cast:[],bars:[],kv:null,groups:[],toggles:[],log:[],trace:[]};let g=null;
   for(const l of lines){const t=txt(l).trim(),bs=l.entries.filter(e=>e.button);let m,kind;
@@ -289,7 +308,9 @@ function recognize(lines){
     if(/^[■森林～＝↑↓→←　\s]+$/.test(t)&&t.length>6){r.map.push(l);r.trace.push([l,'mapr']);continue}
     kind=t?'note':'blank';for(const[k,re]of RULES)if(m=t.match(re)){kind=k;break}
     r.trace.push([l,kind]);
-    if(kind==='group'){if(m[1]!=='Ex_COM')r.groups.push(g={name:m[1],items:[]})}
+    if(kind==='duelh')(r.duel=r.duel||{f:[]}).round=+m[1];
+    else if(kind==='fighter')(r.duel=r.duel||{f:[]}).f.push({side:m[1]==='你的'?'me':'op',name:m[2],v:+m[3],max:+m[4]});
+    else if(kind==='group'){if(m[1]!=='Ex_COM')r.groups.push(g={name:m[1],items:[]})}
     else if(kind==='clock')r.clock={day:+m[1],season:m[2],date:m[3],hh:+m[4],mm:+m[5],wx:m[6],fx:m[7],moon:m[8],temp:+m[9],money:+m[10]};
     else if(kind==='situ')r.situ=[...t.matchAll(/<([^>]+)>/g)].map(x=>x[1]);
     else if(kind==='place'){r.place={area:m[1],name:m[2],tags:[...m[3].matchAll(/<([^>]+)>/g)].map(x=>x[1]).concat([...m[3].matchAll(/(\S+?)[:：](\S+)/g)].map(x=>x[1]+' '+x[2]))}}
@@ -300,7 +321,9 @@ function recognize(lines){
     else if(kind==='note')r.log.push({k:'note',t})}
   return r}
 
-/* ============ 3. 渲染：每个部件只读识别结果，不直接读模拟引擎 ============ */
+/* ============ 3. 组件（Widget）：像 UMG 的 UserWidget——每个组件只管自己那块 DOM，只读视图数据 vm ============
+   登记一次，就能被任意布局、任意区域复用；同一区域的同名组件在换布局时保留实例与内部状态，不重建。
+   组件合同：title 名称 · purpose 用途 · data 读哪些视图字段 · regions 建议放的区域 · mount 建 DOM · update 按数据刷新 */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byName=n=>Object.values(CH).find(c=>c.n===n);
@@ -309,75 +332,113 @@ const WXI={'晴':'<circle cx="8" cy="8" r="3.5" fill="currentColor"/><path d="M8
  '多云':'<path d="M4.5 12.5h7a3 3 0 0 0 0-6 4 4 0 0 0-7.6 1A2.5 2.5 0 0 0 4.5 12.5z" fill="currentColor"/>','阴':'<path d="M4.5 12.5h7a3 3 0 0 0 0-6 4 4 0 0 0-7.6 1A2.5 2.5 0 0 0 4.5 12.5z" fill="currentColor" opacity=".6"/>',
  '小雨':'<path d="M4.5 9.5h7a3 3 0 0 0 0-6 4 4 0 0 0-7.6 1A2.5 2.5 0 0 0 4.5 9.5z" fill="currentColor"/><path d="M5 11.5l-1 2.5M8.5 11.5l-1 2.5M12 11.5l-1 2.5" stroke="currentColor" stroke-width="1.3"/>'};
 const ico=w=>`<svg viewBox="0 0 16 16">${WXI[w]||WXI['多云']}</svg>`;
-let log=[],trace=[],raw=[],cat='全部',lastR=null;
-const segBar=(k,v,max,col)=>`<div class="bar" style="--b:${col}"><span>${esc(k)}</span><div class="seg">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(v/max*10)?'on':''}"></i>`).join('')}</div><span class="v num">${v} / ${max}</span></div>`;
-function render(lines){
-  const r=recognize(lines);lastR=r;
-  if(r.clock){const c=r.clock,sl=SLOT(c.hh);document.body.className=document.body.className.replace(/t\d/,'t'+sl);
-    $('time').textContent=`${String(c.hh).padStart(2,'0')}:${String(c.mm).padStart(2,'0')}`;$('date').innerHTML=`<b>第 ${c.day} 天</b> · ${esc(c.season)} ${esc(c.date)}<br>${['早晨','白天','傍晚','夜晚'][sl]}`;
-    const a=(c.hh%12+c.mm/60)/12*2*Math.PI,b=c.mm/60*2*Math.PI;
-    $('dial').innerHTML=`<circle cx="22" cy="22" r="20" fill="var(--ui-raised)" stroke="var(--ui-border)"/>${Array.from({length:12},(_,i)=>{const q=i/12*2*Math.PI;return`<circle cx="${22+16*Math.sin(q)}" cy="${22-16*Math.cos(q)}" r="${i%3?0.8:1.4}" fill="var(--ui-muted)"/>`}).join('')}<path d="M22 22L${22+9*Math.sin(a)} ${22-9*Math.cos(a)}" stroke="var(--ui-text)" stroke-width="2.6" stroke-linecap="round"/><path d="M22 22L${22+14*Math.sin(b)} ${22-14*Math.cos(b)}" stroke="var(--tint)" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="22" r="2" fill="var(--ui-text)"/>`;
-    $('wx').innerHTML=`${ico(c.wx)}<b>${esc(c.wx)}</b><small>明日 ${esc(c.fx)}</small>`;$('moon').innerHTML=`<small>月相</small><b>${esc(c.moon)}</b>`;$('temp').innerHTML=`<small>气温</small><b class="num">${c.temp}℃</b>`;
-    $('money').textContent=c.money.toLocaleString('zh-CN');world.set(sl)}
-  $('situ').innerHTML=r.situ.map(s=>`<span class="st ${/要睡眠|空腹|疲惫/.test(s)?(/要睡眠/.test(s)?'danger':'warn'):''}">${esc(s)}</span>`).join('');
-  if(r.place){$('area').textContent=r.place.area;$('pname').textContent=r.place.name;$('ptags').innerHTML=r.place.tags.map(t=>`<span>${esc(t)}</span>`).join('');world.place(r.place.area)}
-  // 地图：字符画逐格转成格子，编号按钮转成可点的地点
-  const who={};for(const c of r.cast)(who[S.loc]=who[S.loc]||[]).push(c.id);for(const k in CH){const w=where(+k);(who[w]=who[w]||[]);if(!who[w].includes(+k))who[w].push(+k)}
-  const cells=[];let cols=0;for(const l of r.map){const row=[];for(const e of l.entries){if(e.button){const id=e.button.value-500;row.push({p:id,here:e.segments.some(s=>/^#00ffff$/i.test(s.color||''))})}else for(const ch of [...e.segments.map(s=>s.text).join('')])row.push({ch})}cols=Math.max(cols,row.length);cells.push(row)}
-  const cellHtml=c=>c.p?`<button class="p ${c.here?'here':''}" data-v="${500+c.p}" title="${esc(PL[c.p][0])}" aria-label="前往${esc(PL[c.p][0])}">${c.p}${(who[c.p]||[]).length?`<span class="dots">${who[c.p].map(i=>`<s style="--c:${CH[i].c}"></s>`).join('')}</span>`:''}</button>`
+// 共用小部件：10 格分段条（数值面板与对战面板都用它）
+const segBar=(k,v,max,col)=>`<div class="bar" style="--b:${col}"><span>${esc(k)}</span><div class="seg">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(Math.max(0,v)/max*10)?'on':''}"></i>`).join('')}</div><span class="v num">${Math.max(0,v)} / ${max}</span></div>`;
+// 共用模型：字符画地图 → 格子（地图组件与地图抽屉共用同一份）
+function mapModel(vm){const who={};for(const k in CH){const w=where(+k);(who[w]=who[w]||[]).push(+k)}
+  const cells=[];let cols=0;for(const l of vm.map){const row=[];for(const e of l.entries){if(e.button)row.push({p:e.button.value-500,here:e.segments.some(s=>/^#00ffff$/i.test(s.color||''))});else for(const ch of [...e.segments.map(s=>s.text).join('')])row.push({ch})}cols=Math.max(cols,row.length);cells.push(row)}
+  const cell=c=>c.p?`<button class="p ${c.here?'here':''}" data-v="${500+c.p}" title="${esc(PL[c.p][0])}" aria-label="前往${esc(PL[c.p][0])}">${c.p}${(who[c.p]||[]).length?`<span class="dots">${who[c.p].map(i=>`<s style="--c:${CH[i].c}"></s>`).join('')}</span>`:''}</button>`
     :`<i class="${/[■＝]/.test(c.ch)?'w':/[森林]/.test(c.ch)?'f':/[～]/.test(c.ch)?'r':''}"></i>`;
-  const mapHtml=cells.map(row=>row.concat(Array(cols-row.length).fill({ch:'　'})).map(cellHtml).join('')).join('');
-  $('grid').style.gridTemplateColumns=`repeat(${cols},1fr)`;$('grid').innerHTML=mapHtml;$('mapname').textContent=(r.place?r.place.area:'')+' 地图';
   const ids=[...new Set(cells.flat().filter(c=>c.p).map(c=>c.p))].sort((a,b)=>a-b);
-  $('legend').innerHTML=ids.map(i=>`<span><b>${i}</b> ${esc(PL[i][0])}</span>`).join('');
-  $('bigmap').innerHTML=`<div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${mapHtml}</div><div class="legend">${$('legend').innerHTML}</div>`;
-  // 在场角色与对象详情
-  $('castn').textContent=r.cast.length?`${r.cast.length} 人`:'';
-  const tgt=r.cast.find(c=>c.cur);
-  $('cast').innerHTML=r.cast.length?r.cast.map(c=>{const ch=CH[c.id];return`<button class="pc" style="--c:${ch.c}" data-v="${1000+c.id}" aria-pressed="${c.cur}"><span class="av">${esc(ch.n[0])}</span><span class="n">${esc(ch.n)}<small>${esc(ch.role)}</small></span><span class="s"><span class="mini" style="--b:var(--c)">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(ch.love/10)?'on':''}"></i>`).join('')}</span>好感 ${ch.love}</span></button>`}).join(''):'<div class="empty">这里没有别人。</div>';
-  const you=r.bars.find(b=>b.who==='你'),tb=r.bars.find(b=>b.who!=='你');
-  $('detail').innerHTML=`<h3><span>数值</span><span>${tgt?'对象：'+esc(CH[tgt.id].n):''}</span></h3><div class="bars">${you?`<div style="font-size:12px;color:var(--ui-muted)">你</div>${you.items.map(i=>segBar(i.k,i.v,i.max,i.k==='体'?'#4f9d6b':'#5b7fc4')).join('')}`:''}${tb?`<div style="font-size:12px;color:${tb.c}">${esc(tb.who)}</div>${tb.items.map(i=>segBar(i.k,i.v,i.max,i.k==='体'?'#4f9d6b':'#5b7fc4')).join('')}`:''}</div>`
-   +(r.kv?`<div class="kv" style="--c:${tb?tb.c:'var(--tint)'}">${r.kv.nums.map(n=>`<span>${esc(n.k)}</span><div class="t"><i style="width:${n.v/n.max*100}%"></i></div><span class="v num">${n.v}</span>`).join('')}</div><div class="mood">心情 <b>${esc(r.kv.mood||'—')}</b>${r.kv.act?` · ${esc(r.kv.act)}`:''}</div>`:'');
-  // 对话框：显示本回合最后一句对白，否则显示叙事
-  const lastSay=[...r.log].reverse().find(m=>m.k==='say'),lastNote=[...r.log].reverse().find(m=>m.k==='note');const show=lastSay||lastNote;
-  if(show){const sy=$('say');sy.classList.toggle('narr',!lastSay);if(lastSay){const ch=byName(lastSay.who);sy.style.setProperty('--c',ch?ch.c:'');$('sayav').textContent=lastSay.who[0];$('saywho').innerHTML=`${esc(lastSay.who)}<small>${esc(ch?ch.role:'')}</small>`;$('saytext').textContent=lastSay.t}else{$('saywho').textContent='';$('saytext').textContent=lastNote.t}
-    const n=r.log.filter(m=>m.k==='say'||m.k==='note').length;$('saymore').textContent=n>1?`本回合 ${n} 条 · 点开记录`:''}
-  log=log.concat(r.log).slice(-300);
+  return{cols,html:cells.map(r=>r.concat(Array(cols-r.length).fill({ch:'　'})).map(cell).join('')).join(''),legend:ids.map(i=>`<span><b>${i}</b> ${esc(PL[i][0])}</span>`).join('')}}
+
+const W={};const widget=(name,spec)=>W[name]=Object.assign({name,tag:'div',cls:''},spec);
+widget('clock',{title:'表盘时刻',purpose:'当前时刻、第几天、季节日期、时段名',data:'vm.clock',regions:['hud'],cls:'clock',
+  mount:el=>el.innerHTML='<svg class="dial" viewBox="0 0 44 44"></svg><div><div class="time num"></div><div class="date"></div></div>',
+  update(el,vm){const c=vm.clock;el.hidden=!c;if(!c)return;const sl=SLOT(c.hh),a=(c.hh%12+c.mm/60)/12*2*Math.PI,b=c.mm/60*2*Math.PI;
+    el.querySelector('.time').textContent=`${String(c.hh).padStart(2,'0')}:${String(c.mm).padStart(2,'0')}`;el.querySelector('.date').innerHTML=`<b>第 ${c.day} 天</b> · ${esc(c.season)} ${esc(c.date)}<br>${['早晨','白天','傍晚','夜晚'][sl]}`;
+    el.querySelector('svg').innerHTML=`<circle cx="22" cy="22" r="20" fill="var(--ui-raised)" stroke="var(--ui-border)"/>${Array.from({length:12},(_,i)=>{const q=i/12*2*Math.PI;return`<circle cx="${22+16*Math.sin(q)}" cy="${22-16*Math.cos(q)}" r="${i%3?0.8:1.4}" fill="var(--ui-muted)"/>`}).join('')}<path d="M22 22L${22+9*Math.sin(a)} ${22-9*Math.cos(a)}" stroke="var(--ui-text)" stroke-width="2.6" stroke-linecap="round"/><path d="M22 22L${22+14*Math.sin(b)} ${22-14*Math.cos(b)}" stroke="var(--tint)" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="22" r="2" fill="var(--ui-text)"/>`}});
+widget('weather',{title:'天气',purpose:'今日天气图标与明日预报',data:'vm.clock.wx / fx',regions:['hud'],cls:'chip',update(el,vm){el.hidden=!vm.clock;if(vm.clock)el.innerHTML=`${ico(vm.clock.wx)}<b>${esc(vm.clock.wx)}</b><small>明日 ${esc(vm.clock.fx)}</small>`}});
+widget('moon',{title:'月相',purpose:'月龄（eraTW 有月相相关事件）',data:'vm.clock.moon',regions:['hud'],cls:'chip opt',update(el,vm){el.hidden=!vm.clock;if(vm.clock)el.innerHTML=`<small>月相</small><b>${esc(vm.clock.moon)}</b>`}});
+widget('temp',{title:'气温',purpose:'当前气温',data:'vm.clock.temp',regions:['hud'],cls:'chip opt',update(el,vm){el.hidden=!vm.clock;if(vm.clock)el.innerHTML=`<small>气温</small><b class="num">${vm.clock.temp}℃</b>`}});
+widget('money',{title:'所持金',purpose:'金钱',data:'vm.clock.money',regions:['hud'],cls:'chip',update(el,vm){el.hidden=!vm.clock;if(vm.clock)el.innerHTML=`<small>所持金</small><b class="num">${vm.clock.money.toLocaleString('zh-CN')}</b><small>円</small>`}});
+widget('spacer',{title:'弹性空白',purpose:'把后面的组件推到行尾',data:'—',regions:['hud'],cls:'sp'});
+widget('panels',{title:'面板入口',purpose:'打开地图、角色一览、记录、识别对照、组件库抽屉；切原始黑框',data:'—',regions:['hud'],tag:'nav',cls:'tool',
+  mount:el=>{el.setAttribute('aria-label','面板');el.innerHTML='<button data-open="map">地图</button><button data-open="cast">角色一览</button><button data-open="log">记录</button><button data-open="trace">识别对照</button><button data-open="lib">组件库</button><button data-act="raw" aria-pressed="false">原始黑框</button>'}});
+widget('situ',{title:'状况条',purpose:'空腹、困意、锁门等提示，按轻重分普通／提醒／危险',data:'vm.situ[]',regions:['situ'],cls:'situ-in',
+  update(el,vm){el.innerHTML=vm.situ.map(s=>`<span class="st ${/要睡眠/.test(s)?'danger':/空腹|疲惫|睡眠可/.test(s)?'warn':''}">${esc(s)}</span>`).join('')}});
+widget('place',{title:'地点卡',purpose:'区域、地点名、家具等级、清洁度',data:'vm.place',regions:['left'],cls:'place pane',
+  mount:el=>el.innerHTML='<div class="k"></div><h2></h2><div class="tags"></div>',
+  update(el,vm){const p=vm.place;el.hidden=!p;if(!p)return;el.querySelector('.k').textContent=p.area;el.querySelector('h2').textContent=p.name;el.querySelector('.tags').innerHTML=p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}});
+widget('map',{title:'字符画地图',purpose:'era 字符画逐格转成格子；编号按钮转成可点地点，角色用口上色小点',data:'vm.map[]（地图行）',regions:['left','抽屉'],cls:'mapbox pane',
+  mount:el=>el.innerHTML='<header><b></b><span>点编号即移动</span></header><div class="grid"></div><div class="legend"></div>',
+  update(el,vm){el.hidden=!vm.map.length;if(!vm.map.length)return;const m=mapModel(vm);el.querySelector('b').textContent=(vm.place?vm.place.area:'')+' 地图';const g=el.querySelector('.grid');g.style.gridTemplateColumns=`repeat(${m.cols},1fr)`;g.innerHTML=m.html;el.querySelector('.legend').innerHTML=m.legend}});
+widget('cast',{title:'在场角色',purpose:'在场每人一张卡；点卡即换对象（eraTW 青色＝当前对象）',data:'vm.cast[]',regions:['right'],cls:'cast pane',
+  mount:el=>el.innerHTML='<h3><span>在场</span><span class="n2"></span></h3><div class="list"></div>',
+  update(el,vm){el.querySelector('.n2').textContent=vm.cast.length?`${vm.cast.length} 人`:'';el.querySelector('.list').innerHTML=vm.cast.length?vm.cast.map(c=>{const ch=CH[c.id];return`<button class="pc" style="--c:${ch.c}" data-v="${1000+c.id}" aria-pressed="${c.cur}"><span class="av">${esc(ch.n[0])}</span><span class="n">${esc(ch.n)}<small>${esc(ch.role)}</small></span><span class="s"><span class="mini" style="--b:var(--c)">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(ch.love/10)?'on':''}"></i>`).join('')}</span>好感 ${ch.love}</span></button>`}).join(''):'<div class="empty">这里没有别人。</div>'}});
+widget('stats',{title:'数值面板',purpose:'你与对象各一组 10 格条；下面好感、信赖、心情、在做什么',data:'vm.bars[] / vm.kv',regions:['right'],cls:'detail pane',
+  update(el,vm){el.hidden=!vm.bars.length;if(!vm.bars.length)return;const you=vm.bars.find(b=>b.who==='你'),tb=vm.bars.find(b=>b.who!=='你'),cur=vm.cast.find(c=>c.cur);
+    el.innerHTML=`<h3><span>数值</span><span>${cur?'对象：'+esc(CH[cur.id].n):''}</span></h3><div class="bars">${[you,tb].filter(Boolean).map(b=>`<div style="font-size:12px;color:${b===you?'var(--ui-muted)':b.c}">${esc(b.who)}</div>${b.items.map(i=>segBar(i.k,i.v,i.max,i.k==='体'?'#4f9d6b':'#5b7fc4')).join('')}`).join('')}</div>`
+    +(vm.kv?`<div class="kv" style="--c:${tb?tb.c:'var(--tint)'}">${vm.kv.nums.map(n=>`<span>${esc(n.k)}</span><div class="t"><i style="width:${n.v/n.max*100}%"></i></div><span class="v num">${n.v}</span>`).join('')}</div><div class="mood">心情 <b>${esc(vm.kv.mood||'—')}</b>${vm.kv.act?` · ${esc(vm.kv.act)}`:''}</div>`:'')}});
+widget('dialog',{title:'对话框',purpose:'本回合最后一句对白（头像与名字用口上色），没有对白时显示叙事；点开记录',data:'vm.log[]',regions:['stage'],cls:'say pane narr',
+  mount:el=>{el.title='点击查看记录';el.dataset.open='log';el.innerHTML='<div class="av"></div><div class="who"></div><p></p><span class="more"></span>'},
+  update(el,vm){const s=[...vm.log].reverse().find(m=>m.k==='say'),n=[...vm.log].reverse().find(m=>m.k==='note');if(!s&&!n)return;el.classList.toggle('narr',!s);
+    if(s){const ch=byName(s.who);el.style.setProperty('--c',ch?ch.c:'');el.querySelector('.av').textContent=s.who[0];el.querySelector('.who').innerHTML=`${esc(s.who)}<small>${esc(ch?ch.role:'')}</small>`;el.querySelector('p').textContent=s.t}
+    else{el.querySelector('.who').textContent='';el.querySelector('p').textContent=n.t}
+    const k=vm.log.filter(m=>m.k==='say'||m.k==='note').length;el.querySelector('.more').textContent=k>1?`本回合 ${k} 条 · 点开记录`:''}});
+widget('duel',{title:'对战面板',purpose:'回合数与双方 10 格血条；血量下降时抖动一下（复用 segBar）',data:'vm.duel',regions:['stage'],cls:'duel pane',
+  update(el,vm,ctx){const d=vm.duel;el.hidden=!d;if(!d)return;const me=d.f.find(f=>f.side==='me'),op=d.f.find(f=>f.side==='op');
+    const f=(x,cls,col)=>x?`<div class="f ${cls}${ctx['hp'+cls]>x.v?' hit':''}"><small>${cls==='op'?'对手':'你的'}</small><b>${esc(x.name)}</b>${segBar('HP',x.v,x.max,col)}</div>`:'';
+    el.innerHTML=`${f(me,'me','#4f9d6b')}<div class="vs">回合<b>${d.round}</b></div>${f(op,'op','#c8553d')}`;ctx.hpme=me&&me.v;ctx.hpop=op&&op.v}});
+widget('commands',{title:'指令坞',purpose:'分类标签＋计数、搜索、编号回车、Ex 开关；指令全部来自引擎输出，组件不写死任何指令',data:'vm.groups[] / vm.toggles[]',regions:['dock'],cls:'cmdw',
+  mount(el,ctx){ctx.cat='全部';el.innerHTML='<div class="dockbar"><div class="cats" role="tablist" aria-label="指令分类"></div><input class="q" placeholder="搜指令名，或输入编号回车，如 201" autocomplete="off" aria-label="搜索或输入指令编号"><div class="tgs"></div></div><div class="cmds"></div>';
+    const q=el.querySelector('.q');
+    ctx.draw=()=>{const vm=ctx.vm;if(!vm)return;const gs=vm.groups.filter(g=>g.items.length),all=gs.flatMap(g=>g.items.map(i=>({...i,g:g.name})));const cats=['全部',...gs.map(g=>g.name)];if(!cats.includes(ctx.cat))ctx.cat='全部';
+      el.querySelector('.cats').innerHTML=cats.map(c=>`<button role="tab" data-cat="${esc(c)}" aria-pressed="${c===ctx.cat}">${esc(c)}<small>${c==='全部'?all.length:gs.find(g=>g.name===c).items.length}</small></button>`).join('');
+      el.querySelector('.tgs').innerHTML=vm.toggles.map(t=>`<button class="tg" role="switch" aria-checked="${t.on}" data-v="${t.v}"><i></i>${esc(t.n)}</button>`).join('')+(vm.toggles.length?`<button class="tg" role="switch" aria-checked="${S.showAll}" data-act="showall"><i></i>显示不可用</button>`:'');
+      const k=q.value.trim();let list=ctx.cat==='全部'?all:all.filter(i=>i.g===ctx.cat);if(k)list=all.filter(i=>i.l.includes(k)||String(i.v).startsWith(k));
+      el.querySelector('.cmds').innerHTML=list.length?list.map(i=>`<button class="cmd ${k&&String(i.v)===k?'hit':''}" data-v="${i.v}"><kbd>${i.v}</kbd>${esc(i.l)}</button>`).join(''):'<div class="none">这里现在没有可用的指令。换个地点或对象试试。</div>'};
+    el.addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){ctx.cat=c.dataset.cat;q.value='';ctx.draw()}});
+    q.addEventListener('input',()=>ctx.draw());
+    q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=q.value.trim();if(/^-?\d+$/.test(v)){q.value='';input(Number(v))}else{const f=el.querySelector('.cmd');if(f)f.click()}})},
+  update(el,vm,ctx){ctx.vm=vm;ctx.draw()}});
+
+/* ============ 4. 布局（Layout）：每种玩法一份配置——哪个区域放哪些组件。换玩法 = 换配置，不改组件 ============ */
+const HUD=['clock','weather','moon','temp','money','spacer','panels'];
+const LAYOUTS={
+  life:{name:'日常',when:'默认',hud:HUD,situ:['situ'],left:['place','map'],stage:['dialog'],right:['cast','stats'],dock:['commands']},
+  duel:{name:'斗虫对战',when:'识别到【斗虫】回合块',hud:HUD,situ:['situ'],left:['place'],stage:['duel','dialog'],right:['stats'],dock:['commands']}};
+const pickLayout=vm=>vm.duel?'duel':'life';
+const inst={};let curLayout=null,lastVm=null;
+function create(n){const s=W[n],el=document.createElement(s.tag);el.className=s.cls;el.dataset.w=n;const ctx={};if(s.mount)s.mount(el,ctx);return{el,ctx,s}}
+function show(name){if(curLayout===name)return;curLayout=name;const Lc=LAYOUTS[name];
+  document.querySelectorAll('#app [data-region]').forEach(reg=>{const want=Lc[reg.dataset.region]||[];[...reg.children].forEach(c=>c.remove());
+    for(const n of want){const k=reg.dataset.region+':'+n;inst[k]=inst[k]||create(n);reg.appendChild(inst[k].el)}});
+  document.body.dataset.layout=name}
+let log=[],raw=[];
+function render(lines){
+  const vm=recognize(lines);lastVm=vm;show(pickLayout(vm));
+  for(const k in inst){const it=inst[k];if(it.el.isConnected&&it.s.update)it.s.update(it.el,vm,it.ctx)}
+  if(vm.clock){const sl=SLOT(vm.clock.hh);document.body.className=document.body.className.replace(/t\d/,'t'+sl);world.set(sl)}
+  if(vm.place)world.place(vm.place.area);world.cast(vm.cast.map(c=>CH[c.id].c));
+  // 抽屉：同样复用组件模型
+  if(vm.map.length){const m=mapModel(vm);$('bigmap').innerHTML=`<div class="grid" style="grid-template-columns:repeat(${m.cols},1fr)">${m.html}</div><div class="legend">${m.legend}</div>`}
+  log=log.concat(vm.log).slice(-300);
   $('log').innerHTML=log.map(m=>m.k==='say'?`<div class="say2" style="--c:${(byName(m.who)||{}).c}"><b>${esc(m.who)}</b>${esc(m.t)}</div>`:m.k==='turn'?`<div class="turn">${esc(m.t)}</div>`:m.k==='day'?`<div class="turn"><b>${esc(m.t)}</b></div>`:`<div>${esc(m.t)}</div>`).join('');
-  // 指令坞
-  r.groups=r.groups.filter(g=>g.items.length);const all=r.groups.flatMap(g=>g.items.map(i=>({...i,g:g.name})));
-  const cats=['全部',...r.groups.map(g=>g.name)];if(!cats.includes(cat))cat='全部';
-  $('cats').innerHTML=cats.map(c=>`<button role="tab" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}<small>${c==='全部'?all.length:r.groups.find(g=>g.name===c).items.length}</small></button>`).join('');
-  $('toggles').innerHTML=r.toggles.map(t=>`<button class="tg" role="switch" aria-checked="${t.on}" data-v="${t.v}"><i></i>${esc(t.n)}</button>`).join('')+`<button class="tg" role="switch" aria-checked="${S.showAll}" id="showall"><i></i>显示不可用</button>`;
-  drawCmds(all);
-  $('castlist').innerHTML=`<table><thead><tr><th>角色</th><th>身份</th><th>现在</th><th>好感</th><th>信赖</th></tr></thead><tbody>${Object.values(CH).map(c=>{const w=where(+Object.keys(CH).find(k=>CH[k]===c));return`<tr><td style="color:${c.c};font-weight:700">${esc(c.n)}</td><td>${esc(c.role)}</td><td>${esc(PL[w][0])}<br><small style="color:var(--ui-muted)">${esc(act[w]||'')}</small></td><td class="num">${c.love}</td><td class="num">${c.trust}</td></tr>`}).join('')}</tbody></table>`;
-  raw=raw.concat(lines).slice(-400);trace=r.trace;
+  $('castlist').innerHTML=`<table><thead><tr><th>角色</th><th>身份</th><th>现在</th><th>好感</th><th>信赖</th></tr></thead><tbody>${Object.keys(CH).map(k=>{const c=CH[k],w=where(+k);return`<tr><td style="color:${c.c};font-weight:700">${esc(c.n)}</td><td>${esc(c.role)}</td><td>${esc(PL[w][0])}<br><small style="color:var(--ui-muted)">${esc(act[w]||'')}</small></td><td class="num">${c.love}</td><td class="num">${c.trust}</td></tr>`}).join('')}</tbody></table>`;
+  raw=raw.concat(lines).slice(-400);
   $('raw').innerHTML=raw.map(l=>l.entries.map(e=>{const h=e.segments.map(s=>s.color?`<span style="color:${esc(s.color)}">${esc(s.text)}</span>`:esc(s.text)).join('');return e.button?`<a data-v="${esc(e.button.value)}">${h}</a>`:h}).join('')).join('\n');$('raw').scrollTop=1e9;
-  const cnt={};trace.forEach(([,k])=>cnt[k]=(cnt[k]||0)+1);
-  $('trace').innerHTML=`<p style="font-size:13px;color:var(--ui-muted);margin:0 0 10px">${Object.entries(cnt).map(([k,n])=>`${NAME[k]} ${n}`).join(' · ')}</p><table class="tr"><thead><tr><th>黑框原文</th><th>识别为</th></tr></thead><tbody>${trace.map(([l,k])=>`<tr><td class="m">${esc(txt(l))||' '}</td><td><span class="tag k-${k}">${NAME[k]}</span></td></tr>`).join('')}</tbody></table>`;
-  world.cast(r.cast.map(c=>CH[c.id].c));
+  const cnt={};vm.trace.forEach(([,k])=>cnt[k]=(cnt[k]||0)+1);
+  $('trace').innerHTML=`<p style="font-size:13px;color:var(--ui-muted);margin:0 0 10px">布局：<b>${esc(LAYOUTS[curLayout].name)}</b> · ${Object.entries(cnt).map(([k,n])=>`${NAME[k]} ${n}`).join(' · ')}</p><table class="tr"><thead><tr><th>黑框原文</th><th>识别为</th></tr></thead><tbody>${vm.trace.map(([l,k])=>`<tr><td class="m">${esc(txt(l))||' '}</td><td><span class="tag k-${k}">${NAME[k]}</span></td></tr>`).join('')}</tbody></table>`;
+  if($('d-lib').classList.contains('on'))renderLib();
 }
-function drawCmds(all){const q=$('q').value.trim();let list=cat==='全部'?all:all.filter(i=>i.g===cat);
-  if(q)list=all.filter(i=>i.l.includes(q)||String(i.v).startsWith(q));
-  $('cmds').innerHTML=list.length?list.map(i=>`<button class="cmd ${q&&String(i.v)===q?'hit':''}" data-v="${i.v}"><kbd>${i.v}</kbd>${esc(i.l)}</button>`).join(''):'<div class="none">这里现在没有可用的指令。换个地点或对象试试。</div>'}
+// 组件库：列出每个组件的合同，并用当前视图数据实时挂一个样例
+function renderLib(){const used=n=>Object.entries(LAYOUTS).filter(([,l])=>Object.values(l).some(v=>Array.isArray(v)&&v.includes(n))).map(([,l])=>l.name).join('、')||'未使用';
+  $('lib').innerHTML=`<div class="screenbar">当前布局 <b>${esc(LAYOUTS[curLayout].name)}</b> · 共 ${Object.keys(W).length} 个组件、${Object.keys(LAYOUTS).length} 份布局：${Object.values(LAYOUTS).map(l=>`${esc(l.name)}（${esc(l.when)}）`).join('，')}</div>`
+    +Object.values(W).map(s=>`<div class="libitem"><div><h4>${esc(s.title)}<code>${s.name}</code></h4><p>${esc(s.purpose)}</p><dl><dt>数据</dt><dd>${esc(s.data)}</dd><dt>区域</dt><dd>${esc(s.regions.join('、'))}</dd><dt>布局</dt><dd>${esc(used(s.name))}</dd></dl></div><div class="pv" data-pv="${s.name}"></div></div>`).join('');
+  if(lastVm)document.querySelectorAll('[data-pv]').forEach(pv=>{const it=create(pv.dataset.pv);pv.appendChild(it.el);if(it.s.update)it.s.update(it.el,lastVm,it.ctx);it.el.hidden=false;if(!pv.textContent.trim()&&!pv.querySelector('svg,button,i'))pv.innerHTML='<span class="empty">当前数据下没有内容（换个场景就会出现）</span>'})}
 function push(){render(frame())}
 
-/* ============ 4. 交互 ============ */
+/* ============ 5. 交互：全局只认三种标记——data-v 发指令、data-open 开抽屉、data-act 界面动作 ============ */
 document.addEventListener('click',e=>{const t=e.target;
-  const sa=t.closest('#showall');if(sa){S.showAll=!S.showAll;return push()}
+  const a=t.closest('[data-act]');if(a){if(a.dataset.act==='showall'){S.showAll=!S.showAll;push()}else if(a.dataset.act==='raw'){const on=document.body.classList.toggle('v-raw');a.setAttribute('aria-pressed',on)}return}
   const b=t.closest('[data-v]');if(b){input(Number(b.dataset.v));return}
-  const c=t.closest('[data-cat]');if(c){cat=c.dataset.cat;$('q').value='';render0();return}
-  const o=t.closest('[data-open]');if(o){document.querySelectorAll('.drawer').forEach(d=>d.classList.toggle('on',d.id==='d-'+o.dataset.open&&!d.classList.contains('on')));return}
-  if(t.closest('[data-close]'))document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('on'));
-  if(t.closest('#say'))$('d-log').classList.add('on');
-  if(t.closest('#rawbtn')){const on=document.body.classList.toggle('v-raw');$('rawbtn').setAttribute('aria-pressed',on)}});
-function render0(){if(lastR){const all=lastR.groups.flatMap(g=>g.items.map(i=>({...i,g:g.name})));document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));drawCmds(all)}}
-$('q').addEventListener('input',render0);
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(/^-?\d+$/.test(v)){e.target.value='';input(Number(v))}else{const f=document.querySelector('.cmd');if(f)f.click()}}});
+  const o=t.closest('[data-open]');if(o){const d=$('d-'+o.dataset.open),on=!d.classList.contains('on');document.querySelectorAll('.drawer').forEach(x=>x.classList.remove('on'));d.classList.toggle('on',on);if(on&&o.dataset.open==='lib')renderLib();return}
+  if(t.closest('[data-close]'))document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('on'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('on'));
-  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='/'){e.preventDefault();$('q').focus()}});
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='/'){const q=document.querySelector('#app .q');if(q){e.preventDefault();q.focus()}}});
 
-/* ============ 5. three.js 微缩场景；引擎若传来地点背景图（protocol bgImages），优先显示背景图 ============ */
+/* ============ 6. three.js 微缩场景；引擎若传来地点背景图（protocol bgImages），优先显示背景图 ============ */
 const world={set(){},place(){},cast(){}};
 try{
   const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
