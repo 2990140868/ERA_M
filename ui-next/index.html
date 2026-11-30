@@ -10,13 +10,23 @@
 /* VOICE  安静、亲密的同居日常；界面像一本随时间翻页的生活手帐，叙事永远是主角
    IDEA   一座浮在空中的生活微缩模型：era 的黑框文字被“翻译”成这座模型和它周围的手帐页
    PICTURE three.js 等距微缩场景（公寓 / 商店街），光照、窗外天色、台灯、路灯随游戏时段变化
-   COLOUR 界面跟着游戏时间换天：早晨雾蓝、中午明黄、傍晚珊瑚、深夜靛紫；每段一底一墨一强调
+   COLOUR 天空与场景跟着游戏时段（雾蓝/明黄/珊瑚/深海蓝）；面板复用 My-World reading/night 中性纸面与墨色，时段只做小范围强调
    TYPE   Noto Serif SC 900 做大号时段字，Noto Sans SC 正文，Manrope 数字；LAYOUT 左时间与人物 · 中舞台 · 右故事 · 底指令 */
 :root{color-scheme:light dark;--r:22px;--ease:cubic-bezier(.2,.8,.2,1)}
-body.t0{--sky1:#cfe6ef;--sky2:#f3efe6;--ink:#17262c;--mute:#5b6f75;--panel:rgba(255,255,255,.66);--panel2:rgba(255,255,255,.86);--acc:#2f8fb8;--acc2:#e07a5f;--line:rgba(23,38,44,.10)}
-body.t1{--sky1:#fbe7a7;--sky2:#fff7e8;--ink:#2a2112;--mute:#7a6a4c;--panel:rgba(255,255,255,.64);--panel2:rgba(255,255,255,.88);--acc:#c98a00;--acc2:#e0603f;--line:rgba(42,33,18,.10)}
-body.t2{--sky1:#ff9a76;--sky2:#5b3c6b;--ink:#fff4ee;--mute:#f2cfc4;--panel:rgba(52,28,46,.46);--panel2:rgba(70,38,60,.70);--acc:#ffd2a8;--acc2:#ffb199;--line:rgba(255,244,238,.14)}
-body.t3{--sky1:#1a1d46;--sky2:#07081a;--ink:#eceaff;--mute:#a9a7d6;--panel:rgba(16,17,44,.52);--panel2:rgba(28,29,70,.74);--acc:#a5a7ff;--acc2:#ff9fb4;--line:rgba(236,234,255,.12)}
+/* 换色顺序沿 My-World 设计库（docs/DESIGN_SYSTEM.md#换色顺序）：页面任务 → 组件语义角色 → 局部状态 → 夜间。
+   语义角色的色值直接复用 My-World 的 reading（白天）与 night（傍晚、深夜）两套，不另造一套文字色。
+   游戏时段只改天空 --sky1/--sky2、场景光照和一个小范围强调 --tint；承载文字的面板保持中性，
+   避开 2026-11-29 主人否定的“紫红色不符合当代阅读”。 */
+body{--ui-text:#26323e;--ui-muted:#566575;--ui-link:#315f7d;--ui-surface:rgba(252,252,250,.78);--ui-raised:rgba(255,255,255,.9);
+  --ui-border:rgba(38,58,73,.14);--ui-track:rgba(38,58,73,.12);--ui-action:#263a49;--ui-on-action:#fff;--ui-focus:#315f7d;--love:#c8553d}
+body.t2,body.t3{--ui-text:#dde5ec;--ui-muted:#a9b9c7;--ui-link:#a5cce7;--ui-surface:rgba(28,36,45,.66);--ui-raised:rgba(37,49,60,.86);
+  --ui-border:rgba(221,229,236,.13);--ui-track:rgba(221,229,236,.14);--ui-action:#dde5ec;--ui-on-action:#1c242d;--ui-focus:#a5cce7;--love:#f0a08a}
+body.t0{--sky1:#d6e9f2;--sky2:#f4f2ec;--tint:#315f7d}
+body.t1{--sky1:#f6e7b8;--sky2:#fbf7ee;--tint:#a8741a}
+body.t2{--sky1:#f39a77;--sky2:#2b3a52;--tint:#ffc79c}
+body.t3{--sky1:#142338;--sky2:#070c14;--tint:#a5cce7}
+/* 旧变量名映射到语义角色，组件只消费下面这些名字 */
+body{--ink:var(--ui-text);--mute:var(--ui-muted);--panel:var(--ui-surface);--panel2:var(--ui-raised);--line:var(--ui-border);--acc:var(--tint);--acc2:var(--love)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;background:linear-gradient(170deg,var(--sky1),var(--sky2)) fixed;transition:color .8s var(--ease)}
@@ -31,7 +41,7 @@ body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-seri
 .mark svg{width:26px;height:26px}
 .views{display:flex;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px)}
 .views button{border:0;background:none;color:var(--mute);font:500 14px "Noto Sans SC";padding:0 16px;min-height:38px;border-radius:999px;cursor:pointer}
-.views button[aria-pressed=true]{background:var(--ink);color:var(--sky2)}
+.views button[aria-pressed=true]{background:var(--ui-action);color:var(--ui-on-action)}
 /* 左栏 */
 .left{display:flex;flex-direction:column;gap:16px;overflow:auto;padding-bottom:2px}
 .clock{padding:22px 24px 20px}
@@ -39,7 +49,7 @@ body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-seri
 .clock .slot{font:900 clamp(56px,6vw,76px)/1 "Noto Serif SC",serif;margin:10px 0 14px;transition:opacity .4s}
 .clock .meta{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mute)}
 .clock .meta b{font-size:22px;color:var(--ink);font-weight:800}
-.dial{display:flex;gap:6px;margin-top:2px}.dial i{flex:1;height:4px;border-radius:4px;background:var(--line)}.dial i.on{background:var(--acc)}
+.dial{display:flex;gap:6px;margin-top:2px}.dial i{flex:1;height:4px;border-radius:4px;background:var(--ui-track)}.dial i.on{background:var(--acc)}
 .card{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
 .who{display:flex;align-items:center;gap:14px}
 .face{width:58px;height:58px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffd8c9,var(--acc2));display:grid;place-items:center;font:900 24px "Noto Serif SC";color:#fff;box-shadow:0 8px 24px -8px var(--acc2)}
@@ -48,7 +58,7 @@ body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-seri
 .heart svg{width:100%;height:14px}
 .meter{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}
 .meter .v{color:var(--mute)}
-.meter .t{grid-column:1/-1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .t{grid-column:1/-1;height:6px;border-radius:6px;background:var(--ui-track);overflow:hidden}
 .meter .t i{display:block;height:100%;border-radius:6px;background:var(--acc);transition:width .7s var(--ease)}
 .meter.love .t i{background:var(--acc2)}
 .rel{font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)}
@@ -80,7 +90,7 @@ body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-seri
 .cmd:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(0,0,0,.45)}
 .cmd:active{transform:translateY(0)}
 .cmd.sys{min-width:84px;font-weight:500}
-.cmd:focus-visible,.views button:focus-visible,#in:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cmd:focus-visible,.views button:focus-visible,#in:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 .ask{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
 #in{width:110px;min-height:48px;font:700 18px Manrope;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
 .foot{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-8px;padding-left:4px}
@@ -95,7 +105,7 @@ body.v-raw .raw,body.v-map .map{display:block}
 .map thead td{font:700 13px "Noto Sans SC";color:var(--mute);position:sticky;top:0;background:var(--panel2);backdrop-filter:blur(12px)}
 .map td:first-child{font:13px/1.5 "Noto Sans Mono CJK SC",monospace;white-space:pre-wrap;width:58%}
 .tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin-right:8px;white-space:nowrap}
-.tag.k-cmd{background:var(--acc);color:var(--sky2)}.tag.k-say{background:var(--acc2);color:#fff}
+.tag.k-cmd{background:var(--ui-action);color:var(--ui-on-action)}.tag.k-say{background:var(--acc2);color:#fff}
 @media(max-width:1180px){.app{grid-template-columns:290px minmax(0,1fr) 340px}}
 @media(max-width:900px){body{overflow:auto}#scene{position:absolute;height:46vh}
   .app{height:auto;grid-template-columns:1fr;grid-template-rows:auto;padding:14px}
@@ -266,7 +276,7 @@ try{
   const POSE={window:[1.6,-4.6],table:[.2,.6],walk:[-2,1.6]};const pTo=new THREE.Vector3(1.6,0,-4.6);
   /* 时段 */
   const K=[{sun:0xfff1dc,si:1.2,hi:.75,sky:0xbfe3f0,lamp:0,win:0x444444,pos:[-10,16,8]},{sun:0xffffff,si:1.5,hi:.9,sky:0xd8f1ff,lamp:0,win:0x444444,pos:[2,22,6]},
-    {sun:0xff7a48,si:.95,hi:.18,sky:0xff8f6b,lamp:3,win:0xffd79a,pos:[14,6,6]},{sun:0x4a55c0,si:.28,hi:.06,sky:0x141846,lamp:4.5,win:0xffcf8a,pos:[10,12,-4]}];
+    {sun:0xff7a48,si:.95,hi:.2,sky:0xff9470,lamp:3,win:0xffd79a,pos:[14,6,6]},{sun:0x4a72b0,si:.28,hi:.07,sky:0x13243b,lamp:4.5,win:0xffcf8a,pos:[10,12,-4]}];
   let to=K[0],warm=false;
   world.set=i=>{to=K[i];if(!warm){warm=true;apply(1)}};world.place=p=>{home.visible=p!=='商店街';street.visible=!home.visible};world.pose=p=>{const q=POSE[p]||POSE.window;pTo.set(q[0],0,q[1])};
   const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;

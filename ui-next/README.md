@@ -2,6 +2,8 @@
 
 单文件原型（`index.html`），直接用浏览器打开即可。three.js r128 从 cdnjs 加载。
 
+设计库（配色、组件、状态、已知坑）见 [DESIGN.md](DESIGN.md)。
+
 ## 思路
 
 EraCore 引擎按协议向前端推送 `DisplayLine[]`（见 `EraCore.Web/src/types/protocol.ts`）。
