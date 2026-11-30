@@ -1,0 +1,72 @@
+{
+  "lines": [
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "[OK]"
+            }
+          ],
+          "button": {
+            "value": 1,
+            "isInteger": true,
+            "generation": 0,
+            "col": 0,
+            "width": 4
+          }
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    },
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "[Cancel]"
+            }
+          ],
+          "button": {
+            "value": 2,
+            "isInteger": true,
+            "generation": 0,
+            "col": 0,
+            "width": 8
+          }
+        },
+        {
+          "segments": [
+            {
+              "text": "[Exit]"
+            }
+          ],
+          "button": {
+            "value": 3,
+            "isInteger": true,
+            "generation": 0,
+            "col": 8,
+            "width": 6
+          }
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    },
+    {
+      "entries": [],
+      "align": "left",
+      "isLineEnd": true
+    }
+  ],
+  "bgColor": "#000000",
+  "awaiting": {
+    "input": {
+      "type": "EnterKey"
+    }
+  },
+  "protocolVersion": 13,
+  "generation": 0,
+  "revision": 0
+}

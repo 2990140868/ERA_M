@@ -1,0 +1,26 @@
+{
+  "lines": [
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "Text on dark blue background"
+            }
+          ]
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    }
+  ],
+  "bgColor": "#00008B",
+  "awaiting": {
+    "input": {
+      "type": "IntValue"
+    }
+  },
+  "protocolVersion": 13,
+  "generation": 0,
+  "revision": 0
+}

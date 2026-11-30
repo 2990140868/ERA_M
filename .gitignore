@@ -1,0 +1,128 @@
+.vs/*
+.vscode/*
+.idea/*
+.reasonix/*
+.kilo/*
+EraCore.Maui/Properties/
+.mimocode/*
+.workbuddy/*
+.codebuddy/*
+.zcode/*
+.agents/*
+.trae/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/eracore-playtesting/
+!.agents/skills/eracore-playtesting/**
+.scratch/*
+current_plan/*
+
+publish/*
+Emuera/artifacts/*
+*.csproj.user
+*.pubxml.user
+Emuera/Properties/launchSettings.json
+Emuera/bin/*
+Emuera/obj/*
+# issue 01：三项目拆分——新项目的 bin/obj/wwwroot/publish 不入库
+EraCore.Core/bin/*
+EraCore.Core/obj/*
+EraCore.Server/bin/*
+EraCore.Server/obj/*
+EraCore.Cli/bin/*
+EraCore.Cli/obj/*
+EraCore.Cli/publish/*
+EraCore.Cli/wwwroot/*
+EraCore.Tests/bin/*
+EraCore.Tests/obj/*
+EraCore.PublicApi.Tests/bin/*
+EraCore.PublicApi.Tests/obj/*
+
+# 原生自绘前端（EraCore.Native / EraCore.Native.Android）——构建产物不入库
+EraCore.Native/bin/*
+EraCore.Native/obj/*
+EraCore.Native.Android/bin/*
+EraCore.Native.Android/obj/*
+
+# 宿主 SDK（EraCore.Hosting）——构建产物不入库
+EraCore.Hosting/bin/*
+EraCore.Hosting/obj/*
+EraCore.Hosting.Tests/bin/*
+EraCore.Hosting.Tests/obj/*
+EraCore.Hosting.Conformance/bin/*
+EraCore.Hosting.Conformance/obj/*
+
+# legacy-plugin-compat：facade 项目 + 测试夹具（参照插件/依赖/桩）的 bin/obj 不入库
+EraCore.Compat.Emuera/bin/*
+EraCore.Compat.Emuera/obj/*
+tests/fixtures/**/bin/*
+tests/fixtures/**/obj/*
+
+# issue 06：MAUI 项目骨架 + IJsBridge 抽象层——bin/obj 不入库
+EraCore.Maui/bin/*
+EraCore.Maui/obj/*
+EraCore.Maui.Tests/bin/*
+EraCore.Maui.Tests/obj/*
+# issue 07：MAUI wwwroot 由 VueBuild.targets 从 EraCore.Web/dist-maui 复制填充——构建产物不入库
+EraCore.Maui/wwwroot/*
+
+# EraCore.Web（Vue 3 + Vite）—— 源码入库，依赖与构建产物不入库
+EraCore.Web/node_modules/*
+EraCore.Web/dist/*
+# issue 07：MAUI 专用 Vue 构建输出目录（VueBuild.targets VueOutDir=dist-maui）
+EraCore.Web/dist-maui/*
+# Playwright（e2e 真实浏览器测试）产物：失败截图 / trace / 报告
+EraCore.Web/test-results/*
+EraCore.Web/playwright-report/*
+EraCore.Web/.playwright/*
+docs/agents/*
+docs/adr/*
+docs/2026.6.16.mouse-input/spikes/*
+docs/2026.6.23.vt-input/spikes/*
+
+test_game/save/
+test_game/_IRCache/
+test_game/emuera.log
+test_game/profile
+test_game/debug/
+test_game_float/_IRCache/
+test_game_float/emuera.log
+test_game_float/profile
+Emuera.CLI/artifacts/
+
+*.diff
+*.patch
+*.pyc
+.mcp.json
+.eracore-agent.json
+.eracore-server.json
+test_game/setting.json
+test_game/emuera.config
+.trae/rules/git-commit-message.md
+skills-lock.json
+CONTEXT.md
+
+*.log
+docs/HANDOFF.md
+
+# NativeAOT 验证分支产物（nativeaot-verify，3.2 实验）
+bin-aot/
+obj-aot/
+
+# MAUI 壳 NativeAOT 产物（3.4 门控，Directory.Build.props 重定向 bin-aot/obj-aot + PublishDir artifacts）
+EraCore.Maui/bin-aot/
+EraCore.Maui/obj-aot/
+EraCore.Maui/artifacts/
+
+# 发布脚本（scripts/publish.ps1）统一收集的可分发产物（exe/apk）
+artifacts/
+
+# Android Native AOT 实验项目产物
+experiments/AndroidNativeAot/bin/
+experiments/AndroidNativeAot/obj/
+
+# 真机/模拟器取证临时产物（logcat、截屏）
+logcat_*.txt
+emuera_mumu_screen.png
+experiments/AndroidNativeAot/artifacts/
+EraCore.Web/scripts/dejavu/DejaVuSans.ttf

@@ -1,0 +1,33 @@
+{
+  "lines": [
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "[OK]"
+            }
+          ],
+          "button": {
+            "value": 1,
+            "isInteger": true,
+            "generation": 0,
+            "col": 0,
+            "width": 4
+          }
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    }
+  ],
+  "bgColor": "#000000",
+  "awaiting": {
+    "input": {
+      "type": "EnterKey"
+    }
+  },
+  "protocolVersion": 13,
+  "generation": 0,
+  "revision": 0
+}

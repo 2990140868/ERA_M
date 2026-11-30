@@ -1,0 +1,12 @@
+{
+  "lines": [],
+  "bgColor": "#000000",
+  "awaiting": {
+    "input": {
+      "type": "EnterKey"
+    }
+  },
+  "protocolVersion": 13,
+  "generation": 0,
+  "revision": 0
+}

@@ -1,0 +1,46 @@
+{
+  "lines": [
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "Line 1 survives CLEARLINE"
+            }
+          ]
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    },
+    {
+      "entries": [
+        {
+          "segments": [
+            {
+              "text": "[Continue]"
+            }
+          ],
+          "button": {
+            "value": 1,
+            "isInteger": true,
+            "generation": 0,
+            "col": 0,
+            "width": 10
+          }
+        }
+      ],
+      "align": "left",
+      "isLineEnd": true
+    }
+  ],
+  "bgColor": "#000000",
+  "awaiting": {
+    "input": {
+      "type": "EnterKey"
+    }
+  },
+  "protocolVersion": 13,
+  "generation": 0,
+  "revision": 0
+}
